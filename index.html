@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="選股中心">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>選股中心</title>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--card2:#f0f2f5;--line:#e3e6eb;--text:#151a21;--muted:#6b7480;
+  --up:#d93a3a;--upbg:#fdecec;--down:#15935a;--downbg:#e6f5ee;--chip:#7a5af5;--chipbg:#efebfe;
+  --accent:#2f6fe4;--accentbg:#e8f0fd;--warn:#b7791f;--warnbg:#fdf3e1;
+  --price:#1d2733;--ma17:#e8930c;--ma95:#3d7fe0;
+  --tab:rgba(255,255,255,.92);--shadow:0 1px 2px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0d1117;--card:#161b22;--card2:#1c232c;--line:#262e38;--text:#e6edf3;--muted:#8b96a3;
+  --up:#ff5f5f;--upbg:#3a1a1c;--down:#2fc47d;--downbg:#123024;--chip:#a990ff;--chipbg:#2a2142;
+  --accent:#5c9bff;--accentbg:#16243b;--warn:#e7b04f;--warnbg:#33280f;
+  --price:#e5edf8;--ma17:#f0a020;--ma95:#4b8ff0;
+  --tab:rgba(22,27,34,.92);--shadow:none;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.45;min-height:100vh;
+  padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+.num{font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;padding-top:calc(14px + env(safe-area-inset-top));margin-top:calc(-1 * env(safe-area-inset-top))}
+header h1{font-size:22px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+header .sub{font-size:12px;color:var(--muted);margin-top:2px}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.card h2{font-size:15px;font-weight:700;padding:12px 14px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 small{font-size:12px;color:var(--muted);font-weight:400}
+.card .hint{font-size:12px;color:var(--muted);padding:0 14px 8px}
+.regime{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.pill.up{background:var(--upbg);color:var(--up)}.pill.down{background:var(--downbg);color:var(--down)}
+.pill.chip{background:var(--chipbg);color:var(--chip)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.accent{background:var(--accentbg);color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.stat{background:var(--card);padding:10px 14px;display:flex;flex-direction:column;gap:2px;cursor:pointer;text-decoration:none;color:inherit}
+.stat .t{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.stat .t i{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+.stat.long .t i{background:var(--up)}.stat.short .t i{background:var(--down)}.stat.chip .t i{background:var(--chip)}.stat.info .t i{background:var(--accent)}
+.stat .n{font-size:22px;font-weight:700}
+.stat .d{font-size:11px;color:var(--muted)}
+.stat .d.stale{color:var(--warn)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit;min-height:54px}
+.row:active{background:var(--card2)}
+.row .id{flex:1;min-width:0}
+.row .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .cd{font-size:12px;color:var(--muted);margin-left:4px;font-weight:400}
+.row .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.row .tags .pill{font-size:11px;padding:1px 7px;font-weight:500}
+.row svg{flex:none}
+.row .side{text-align:right;flex:none;min-width:34px}
+.grade{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-weight:700;font-size:13px}
+.grade.A{background:var(--upbg);color:var(--up)}.grade.B{background:var(--warnbg);color:var(--warn)}
+.short-list .grade.A{background:var(--downbg);color:var(--down)}
+.score{font-size:11px;color:var(--muted)}
+.cnt{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;font-weight:700;font-size:13px;background:var(--upbg);color:var(--up)}
+.cnt.down{background:var(--downbg);color:var(--down)}
+.empty{padding:18px 14px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;cursor:pointer}
+.seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.seg button .c{font-weight:400;opacity:.7;margin-left:4px}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar select,.search input{font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.toolbar .kinds{display:flex;background:var(--card2);border-radius:10px;padding:2px;margin-left:auto}
+.toolbar .kinds button{border:0;background:none;font:inherit;font-size:13px;color:var(--muted);padding:5px 10px;border-radius:8px;cursor:pointer}
+.toolbar .kinds button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+.desc{font-size:12px;color:var(--muted);padding:10px 14px 8px}
+.search input{width:100%;font-size:16px;padding:11px 14px;margin-bottom:12px}
+.hit .when{font-size:12px;color:var(--muted)}
+.rep{padding:10px 14px;border-top:1px solid var(--line)}
+.rep .t{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.rep .t i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.rep.long .t i{background:var(--up)}.rep.short .t i{background:var(--down)}.rep.chip .t i{background:var(--chip)}.rep.info .t i{background:var(--accent)}
+.rep .ds{display:flex;gap:6px;flex-wrap:wrap}
+.rep .ds a{font-size:13px;padding:4px 10px;border-radius:8px;background:var(--card2);color:var(--text);text-decoration:none}
+.rep .ds a:first-child{background:var(--accentbg);color:var(--accent);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--tab);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:11px;color:var(--muted);padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent)}
+.legend{display:flex;gap:10px;font-size:11px;color:var(--muted);padding:0 14px 10px}
+.legend b{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:3px}
+.foot{font-size:11px;color:var(--muted);text-align:center;padding:6px 0 20px}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13px;color:var(--accent);padding:10px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">選股中心</h1>
+  <div class="sub num" id="sub">載入中…</div>
+</header>
+<main>
+  <section class="view on" id="v-home"><div class="loading">載入中…</div></section>
+  <section class="view" id="v-long"></section>
+  <section class="view" id="v-short"></section>
+  <section class="view" id="v-search">
+    <div class="search"><input id="q" type="search" placeholder="輸入代號或名稱，例如 2330、台積電" autocomplete="off" enterkeyhint="search"></div>
+    <div id="hits"></div>
+  </section>
+  <section class="view" id="v-reports"></section>
+  <div class="foot">僅供參考，不構成投資建議</div>
+</main>
+<nav>
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
+  <button data-v="long"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>多方</button>
+  <button data-v="short"><svg viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>空方</button>
+  <button data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>查股</button>
+  <button data-v="reports"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>報告</button>
+</nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chart=c=>`https://www.wantgoo.com/stock/${encodeURIComponent(c)}/technical-chart`;
+const short=t=>t.replace("台股","");
+let H=null, S={}, state={long:null,short:null,kind:"all",day:{}};
+
+// ── 虛擬分類：籌碼拆成大戶增（多方）／散戶增（空方），週報拆週觀察／週避開 ──
+function lists(){
+  const out=[];
+  for(const s of H.screeners){
+    if(s.key==="chips"){
+      out.push({...s,key:"chips_big",title:"籌碼·大戶增",side:"long",desc:"集保大戶持股增加（每週）",days:filt(s.days,p=>/大戶/.test(p.t||""))});
+      out.push({...s,key:"chips_retail",title:"籌碼·散戶增",side:"short",desc:"集保散戶持股增加（每週，籌碼轉散）",days:filt(s.days,p=>/散戶/.test(p.t||""))});
+    }else if(s.key==="weekly"){
+      out.push({...s,key:"weekly_watch",title:"週報·觀察",side:"long",days:filt(s.days,p=>!p.x)});
+      out.push({...s,key:"weekly_avoid",title:"週報·避開",side:"short",days:filt(s.days,p=>p.x)});
+    }else out.push(s);
+  }
+  return out;
+}
+function filt(days,f){const o={};for(const d in days)o[d]=days[d].filter(f);return o}
+const sorted=o=>Object.keys(o||{}).sort().reverse();
+
+function spark(code,w=72,h=26){
+  const g=H.spark[code]; if(!g) return "";
+  const n=g[0].length-1;
+  const pl=(arr,col,sw)=>{const a=[];arr.forEach((v,j)=>{if(v!==null)a.push((1+j/n*(w-2)).toFixed(1)+","+(h-2-v/100*(h-4)).toFixed(1))});
+    return `<polyline points="${a.join(" ")}" fill="none" stroke="${col}" stroke-width="${sw}"/>`};
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-label="近60日走勢">${pl(g[2],"var(--ma95)",1.2)}${pl(g[1],"var(--ma17)",1.2)}${pl(g[0],"var(--price)",1.5)}</svg>`;
+}
+
+function row(p,right,extraTags=""){
+  const tags=[p.k==="ETF"?'<span class="pill accent">ETF</span>':"",p.t?`<span class="pill">${esc(p.t)}</span>`:"",extraTags].join("");
+  return `<a class="row" href="${chart(p.c)}" target="_blank" rel="noopener">
+    <div class="id"><div class="nm">${esc(p.n||p.c)}<span class="cd num">${esc(p.c)}</span></div>${tags.trim()?`<div class="tags">${tags}</div>`:""}</div>
+    ${spark(p.c)}<div class="side">${right||""}</div></a>`;
+}
+function gradeBox(p){
+  if(p.g) return `<span class="grade ${esc(p.g)}">${esc(p.g)}</span>${p.s!=null?`<div class="score num">${p.s}分</div>`:""}`;
+  if(p.s!=null) return `<div class="num" style="font-weight:700">${p.s}</div><div class="score">分</div>`;
+  return "";
+}
+
+// ── 總覽 ──
+function renderHome(){
+  const L=lists(), newest=H.day;
+  // 多重訊號：各選股最新一天的名單，同方向出現在幾支
+  const agg={long:new Map(),short:new Map()};
+  for(const s of L){
+    if(s.side!=="long"&&s.side!=="short") continue;
+    const d=s.latest; if(!d||!s.days[d]) continue;
+    for(const p of s.days[d]){
+      const m=agg[s.side]; if(!m.has(p.c)) m.set(p.c,{p,src:[]});
+      m.get(p.c).src.push(s);
+    }
+  }
+  const rank=m=>[...m.values()].filter(x=>x.src.length>=2).sort((a,b)=>b.src.length-a.src.length||(b.src.some(s=>s.key==="ma_strong")?0:1)-(a.src.some(s=>s.key==="ma_strong")?0:1));
+  const longs=rank(agg.long), shorts=rank(agg.short);
+  const conflict=[...agg.long.values()].filter(x=>agg.short.has(x.p.c));
+
+  const r=H.regime, weak=(H.screeners.find(s=>s.key==="ma_strong")||{}).weak;
+  let html=`<div class="card"><div class="regime">
+    ${r?`<span class="pill ${/空/.test(r.regime)?"down":/多/.test(r.regime)?"up":""}">週報盤勢：${esc(r.regime)}（${r.score}）</span>`:""}
+    ${weak!=null?`<span class="pill ${weak?"down":"up"}">大盤 ${weak?"弱勢":"強勢"}（均線強勢股）</span>`:""}
+    ${r?`<span class="pill num">加權 ${r.index.toLocaleString()}（${r.day.slice(5)}）</span>`:""}
+  </div>
+  <div class="stats">${L.map(s=>{
+    const n=s.latest&&s.days[s.latest]?s.days[s.latest].length:null;
+    const stale=s.latest&&s.latest<newest&&!/chips|weekly|margin/.test(s.key);
+    return `<a class="stat ${s.side}" data-go="${s.side==="short"?"short":s.side==="info"?"reports":"long"}" data-k="${s.key}">
+      <span class="t"><i></i>${esc(short(s.title))}</span>
+      <span class="n num">${n==null?"—":n}</span>
+      <span class="d num ${stale?"stale":""}">${s.latest?s.latest.slice(5).replace("-","/"):"無資料"}${stale?" 未更新":""}</span></a>`}).join("")}</div></div>`;
+
+  const block=(title,hint,items,cls)=>`<div class="card ${cls||""}"><h2>${title}<small>${items.length} 檔</small></h2><div class="hint">${hint}</div>
+    ${items.length?items.slice(0,30).map(x=>row(x.p,`<span class="cnt ${cls==="short-list"?"down":""}">${x.src.length}</span>`,
+      x.src.map(s=>`<span class="pill ${s.side==="short"?"down":"up"}">${esc(short(s.title))}</span>`).join(""))).join(""):`<div class="empty">今天沒有</div>`}</div>`;
+  html+=block("多方共振","同時出現在 2 支以上多方選股（各選股最新名單）",longs,"");
+  html+=block("空方共振","同時出現在 2 支以上空方選股",shorts,"short-list");
+  if(conflict.length) html+=`<div class="card"><h2>多空打架<small>${conflict.length} 檔</small></h2><div class="hint">同一檔同時在多方與空方名單，訊號互相矛盾，留意</div>
+    ${conflict.map(x=>row(x.p,"",[...x.src,...agg.short.get(x.p.c).src].map(s=>`<span class="pill ${s.side==="short"?"down":"up"}">${esc(short(s.title))}</span>`).join(""))).join("")}</div>`;
+  html+=`<div class="legend"><span><b style="background:var(--price)"></b>股價</span><span><b style="background:var(--ma17)"></b>MA17</span><span><b style="background:var(--ma95)"></b>MA95</span><span>近 60 日</span></div>`;
+  $("#v-home").innerHTML=html;
+}
+
+// ── 多方／空方名單 ──
+function renderSide(side){
+  const L=lists().filter(s=>s.side===side);
+  const cur=L.find(s=>s.key===state[side])||L.find(s=>s.latest&&(s.days[s.latest]||[]).length)||L[0];
+  state[side]=cur.key;
+  const days=sorted(cur.days), day=days.includes(state.day[cur.key])?state.day[cur.key]:days[0];
+  let picks=(cur.days[day]||[]).slice();
+  const all=picks.length;
+  if(state.kind!=="all") picks=picks.filter(p=>(p.k==="ETF")===(state.kind==="etf"));
+  const gOrd={A:0,B:1,C:2};
+  picks.sort((a,b)=>(gOrd[a.g]??3)-(gOrd[b.g]??3)||(b.s??-1e9)-(a.s??-1e9));
+  const prev=days[days.indexOf(day)+1], prevSet=new Set((cur.days[prev]||[]).map(p=>p.c));
+  const rep=cur.reports&&(cur.reports[day]||cur.reports[cur.latest]);
+  const limit=state.limit===cur.key+day?picks.length:80;
+  $("#v-"+side).innerHTML=`<div class="seg">${L.map(s=>`<button data-s="${s.key}" class="${s.key===cur.key?"on":""}">${esc(short(s.title))}<span class="c num">${s.latest&&s.days[s.latest]?s.days[s.latest].length:0}</span></button>`).join("")}</div>
+    <div class="toolbar"><select id="day-${side}" aria-label="日期">${days.map(d=>`<option ${d===day?"selected":""}>${d}</option>`).join("")||"<option>無資料</option>"}</select>
+    <div class="kinds">${[["all","全部"],["stock","個股"],["etf","ETF"]].map(([k,t])=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`).join("")}</div></div>
+    <div class="card ${side==="short"?"short-list":""}"><div class="desc">${esc(cur.desc||"")}　${all} 檔${prev?`　<span class="pill ${side==="short"?"down":"up"}">新</span> = 前一日沒有`:""}${rep?`　<a href="${rep}" target="_blank" style="color:var(--accent)">完整報告 ›</a>`:""}</div>
+    ${picks.length?picks.slice(0,limit).map(p=>row(p,gradeBox(p),prev&&!prevSet.has(p.c)?`<span class="pill ${side==="short"?"down":"up"}">新</span>`:"")).join(""):`<div class="empty">這天沒有符合的${state.kind==="etf"?" ETF":state.kind==="stock"?"個股":""}</div>`}
+    ${picks.length>limit?`<button class="more" data-more="${cur.key+day}">顯示全部 ${picks.length} 檔</button>`:""}</div>`;
+}
+
+// ── 查股：近 15 個交易日在哪些名單出現 ──
+function renderSearch(){
+  const q=$("#q").value.trim().toUpperCase();
+  if(!q){$("#hits").innerHTML=`<div class="card"><div class="empty">輸入代號或名稱，查這檔近期出現在哪些選股名單</div></div>`;return}
+  const found=new Map();
+  for(const s of lists()) for(const d of sorted(s.days)) for(const p of s.days[d]){
+    if(p.c===q||p.c.startsWith(q)||(p.n||"").toUpperCase().includes(q)){
+      if(!found.has(p.c)) found.set(p.c,{p,src:new Map()});
+      const f=found.get(p.c); if(!f.src.has(s.key)) f.src.set(s.key,{s,days:[],g:p.g});
+      f.src.get(s.key).days.push(d);
+    }
+  }
+  const items=[...found.values()].sort((a,b)=>(a.p.c===q?-1:0)-(b.p.c===q?-1:0)||b.src.size-a.src.size).slice(0,20);
+  $("#hits").innerHTML=items.length?items.map(x=>`<div class="card hit">${row(x.p,"")}
+    ${[...x.src.values()].map(v=>`<div class="row" style="min-height:0"><div class="id"><span class="pill ${v.s.side==="short"?"down":v.s.side==="long"?"up":"chip"}">${esc(short(v.s.title))}</span>
+    <div class="when num" style="margin-top:4px">${v.days.length} 天：${v.days.slice(0,8).map(d=>d.slice(5).replace("-","/")).join("、")}${v.days.length>8?"…":""}</div></div>${v.g?`<span class="grade ${esc(v.g)}">${esc(v.g)}</span>`:""}</div>`).join("")}</div>`).join("")
+    :`<div class="card"><div class="empty">近 15 個交易日沒有出現在任何名單<br><a href="${chart(q)}" target="_blank" style="color:var(--accent)">到玩股網看 ${esc(q)} ›</a></div></div>`;
+}
+
+function renderReports(){
+  $("#v-reports").innerHTML=`<div class="card"><h2>原始報告<small>點日期開啟完整版</small></h2>${H.screeners.map(s=>{
+    const ds=sorted(s.reports);
+    return `<div class="rep ${s.side}"><div class="t"><i></i>${esc(s.title)}</div><div class="ds num">${ds.length?ds.map(d=>`<a href="${s.reports[d]}" target="_blank">${d.slice(5).replace("-","/")}</a>`).join(""):'<span class="score">無報告</span>'}</div></div>`}).join("")}</div>`;
+}
+
+function show(v){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  const t={home:"選股中心",long:"多方名單",short:"空方名單",search:"查股",reports:"原始報告"}[v];
+  $("#title").textContent=t; window.scrollTo(0,0);
+  try{localStorage.setItem("hub.view",v)}catch(e){}
+  if(v==="search") renderSearch();
+}
+
+document.addEventListener("click",e=>{
+  const nb=e.target.closest("nav button"); if(nb){show(nb.dataset.v);return}
+  const st=e.target.closest(".stat"); if(st){e.preventDefault();const g=st.dataset.go;if(g!=="reports"){state[g]=st.dataset.k;renderSide(g)}show(g);return}
+  const sb=e.target.closest(".seg button"); if(sb){const side=sb.closest(".view").id.slice(2);state[side]=sb.dataset.s;renderSide(side);return}
+  const kb=e.target.closest(".kinds button"); if(kb){state.kind=kb.dataset.kind;renderSide("long");renderSide("short");return}
+  const mb=e.target.closest(".more"); if(mb){state.limit=mb.dataset.more;const side=mb.closest(".view").id.slice(2);renderSide(side)}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id&&e.target.id.startsWith("day-")){const side=e.target.id.slice(4);state.day[state[side]]=e.target.value;renderSide(side)}
+});
+$("#q").addEventListener("input",renderSearch);
+
+async function load(){
+  try{
+    const r=await fetch("data/hub.json?t="+Date.now(),{cache:"no-store"});
+    H=await r.json();
+  }catch(e){
+    $("#v-home").innerHTML=`<div class="card"><div class="empty">讀取資料失敗，請確認網路後重新整理</div></div>`;$("#sub").textContent="離線";return;
+  }
+  $("#sub").textContent=`資料日 ${H.day}　更新於 ${H.built}`;
+  renderHome();renderSide("long");renderSide("short");renderReports();
+  let v="home";try{v=localStorage.getItem("hub.view")||"home"}catch(e){}
+  show(v);
+}
+load();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&H){fetch("data/hub.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.built!==H.built)load()}).catch(()=>{})}});
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

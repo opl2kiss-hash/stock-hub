@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>空方選股 v1｜台股｜2026-11-23 18:35</title>
+<style>
+/* ── 全域 ── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Microsoft JhengHei', Arial, sans-serif; background: #0d1117; color: #e6edf3; }
+/* ── Tab 切換列 ── */
+.page-top { background: #161b22; border-bottom: 2px solid #30363d;
+  padding: 10px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 200; }
+.page-top h1 { font-size: 18px; color: #58a6ff; white-space: nowrap; }
+.tab-btns { display: flex; gap: 6px; }
+.tab-btn { background: #21262d; color: #8b949e; border: 1px solid #30363d;
+  padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
+.tab-btn:hover { background: #30363d; color: #e6edf3; }
+.tab-btn.active { background: #238636; border-color: #2ea043; color: #fff; }
+.kind-btns { display: flex; gap: 0; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+.kind-btn { background: #161b22; color: #8b949e; border: 0; border-radius: 0; padding: 6px 16px;
+  cursor: pointer; font-size: 13px; font-weight: bold; }
+.kind-btn + .kind-btn { border-left: 1px solid #30363d; }
+.kind-btn.active { background: #1f6feb; color: #fff; }
+.kind-btn b { font-weight: normal; opacity: .8; margin-left: 4px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+/* ── 選股結果 Tab ── */
+#tab-screen { padding: 20px 16px; }
+.meta { color: #8b949e; font-size: 12px; margin-bottom: 16px; line-height: 1.8; }
+.stat-bar { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.stat { background: #161b22; border: 1px solid #30363d;
+  border-radius: 8px; padding: 8px 18px; font-size: 13px; text-align: center; }
+.stat .val { font-size: 22px; font-weight: bold; color: #58a6ff; }
+.tbl-wrap { overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 170px); }
+#main-table { border-collapse: collapse; width: 100%; font-size: 12.5px;
+  background: #161b22; min-width: 1600px; }
+#main-table th, #main-table td { border: 1px solid #30363d; padding: 7px 9px;
+  text-align: left; vertical-align: top; white-space: nowrap; }
+#main-table th { background: #1f2937; position: sticky; top: 0;
+  cursor: pointer; user-select: none; z-index: 5; }
+#main-table th:hover { background: #273549; }
+.arrow { margin-left: 4px; color: #8b949e; font-size: 10px; }
+.row-a td { background: #0d2818; }
+.row-b td { background: #0d1e35; }
+.row-c td { background: #2a1f00; }
+.row-w td { background: #1c1c1c; }
+#main-table tr:hover td { filter: brightness(1.25); }
+.search-bar { margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+.search-bar input { background: #161b22; border: 1px solid #30363d; color: #e6edf3;
+  padding: 6px 12px; border-radius: 6px; font-size: 13px; width: 240px; }
+.search-bar input:focus { outline: none; border-color: #58a6ff; }
+/* ── 監控 Tab ── */
+#tab-monitor { padding: 0; }
+.mon-header { padding: 8px 16px; background: #0d1117; border-bottom: 1px solid #30363d;
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.mon-stats { display: flex; gap: 16px; padding: 6px 16px; background: #0d1117;
+  border-bottom: 1px solid #30363d; font-size: 12px; color: #8b949e; }
+.mon-stats strong { color: #e6edf3; }
+.mon-wrap { overflow-x: auto; overflow-y: auto; max-height: calc(100vh - 130px); }
+.mon-tbl { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 900px; }
+.mon-tbl th, .mon-tbl td { padding: 7px 8px; border-bottom: 1px solid #21262d; text-align: right; white-space: nowrap; }
+.mon-tbl th { background: #161b22; color: #8b949e; font-weight: 600;
+  position: sticky; top: 0; z-index: 5; cursor: pointer; user-select: none; }
+.mon-tbl th:hover { color: #58a6ff; }
+.mon-tbl td.lft, .mon-tbl th.lft { text-align: left; }
+.mon-tbl td.name-cell { color: #58a6ff; cursor: pointer; text-align: left; }
+.mon-tbl td.name-cell:hover { text-decoration: underline; }
+.mon-tbl tr:hover { background: #161b22; }
+.up { color: #f85149; } .down { color: #3fb950; } .flat { color: #8b949e; }
+.score-a { background: #1a5e1a; color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+.score-b { background: #9a6700; color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+.score-c { background: #6c6c6c; color: #fff; padding: 2px 8px; border-radius: 4px; }
+.badge { padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; }
+.tag-tse { background: #1f6feb; color: #fff; }
+.tag-otc { background: #8957e5; color: #fff; }
+.grade-filter { background: #21262d; color: #e6edf3; border: 1px solid #30363d;
+  padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.grade-filter.on { background: #1f6feb; border-color: #1f6feb; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: #238636; color: #fff;
+  padding: 10px 16px; border-radius: 6px; z-index: 400; opacity: 0; transition: opacity 0.3s; }
+.toast.show { opacity: 1; }
+.toast.err { background: #da3633; }
+button { background: #21262d; color: #e6edf3; border: 1px solid #30363d;
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+button:hover { background: #30363d; }
+button.primary { background: #238636; border-color: #238636; }
+</style>
+</head>
+<body>
+
+<!-- ── 頁頂：標題 + Tab 切換 ── -->
+<div class="page-top">
+  <h1>📊 空方選股 v1 + 即時監控</h1><!--DAYPICK--><label class="day-pick" style="font-size:13px;color:#8b949e;white-space:nowrap">📅 歷史日期 <select style="background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:5px 8px;font-size:13px" onchange="goDay(this.value)"><option value="2026-11-30">2026-11-30</option><option value="2026-11-27">2026-11-27</option><option value="2026-11-26">2026-11-26</option><option value="2026-11-25">2026-11-25</option><option value="2026-11-24">2026-11-24</option><option value="2026-11-23" selected>2026-11-23</option><option value="2026-11-20">2026-11-20</option><option value="2026-11-19">2026-11-19</option><option value="2026-11-18">2026-11-18</option><option value="2026-11-17">2026-11-17</option><option value="2026-11-16">2026-11-16</option><option value="2026-11-13">2026-11-13</option><option value="2026-11-12">2026-11-12</option><option value="2026-11-11">2026-11-11</option><option value="2026-11-10">2026-11-10</option><option value="2026-11-09">2026-11-09</option><option value="2026-11-08">2026-11-08</option></select></label><script>function goDay(d){if(!d)return;var n=location.pathname.split("/").pop();location.href=(/^\d{8}\.html$/.test(n)?d.replace(/-/g,""):d)+".html"}(function(){if(location.protocol==="file:"||location.hostname==="127.0.0.1")return;fetch("reports.json").then(function(r){return r.ok?r.json():null}).then(function(a){if(!a)return;var ok={};a.forEach(function(x){ok[String(x).replace(/-/g,"")]=1});document.querySelectorAll(".day-pick option").forEach(function(o){if(!ok[o.value.replace(/-/g,"")]&&!o.selected)o.remove()})}).catch(function(){})})()</script><!--/DAYPICK-->
+  <div class="tab-btns">
+    <button class="tab-btn" data-tab="monitor" onclick="switchTab('monitor')">📈 即時監控</button>
+    <button class="tab-btn" data-tab="screen"  onclick="switchTab('screen')">📋 選股結果</button>
+  </div>
+  <div class="kind-btns">
+    <button class="kind-btn active" data-kind="個股" onclick="switchKind('個股')">個股<b>34</b></button>
+    <button class="kind-btn" data-kind="ETF" onclick="switchKind('ETF')">ETF<b>5</b></button>
+  </div>
+  <span style="color:#8b949e;font-size:12px;">盤前開啟自動帶入 A/B 級個股並即時更新</span>
+</div>
+
+<!-- ══════════ Tab 1：即時監控 ══════════ -->
+<div id="tab-monitor" class="tab-panel">
+  <div class="mon-header">
+    <span style="color:#8b949e;font-size:12px;">載入等級：</span>
+    <button class="grade-filter on" data-g="A"   onclick="toggleGrade(this)">A</button>
+    <button class="grade-filter on" data-g="B"   onclick="toggleGrade(this)">B</button>
+    <button class="grade-filter"    data-g="C"   onclick="toggleGrade(this)">C</button>
+    <button class="grade-filter"    data-g="觀察" onclick="toggleGrade(this)">觀察</button>
+    <button onclick="reloadWatchlist()" style="margin-left:4px;">🔄 重新載入</button>
+    <button class="primary" id="autoBtn" onclick="toggleAuto()">▶️ 啟動自動更新</button>
+    <button onclick="refreshAll()">🔁 立即更新</button>
+    <select id="intSelect" onchange="changeRefreshSec(+this.value)"
+      style="background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:4px;padding:4px 8px;font-size:12px;">
+      <option value="5">5秒</option><option value="10" selected>10秒</option>
+      <option value="15">15秒</option><option value="30">30秒</option>
+    </select>
+    <span style="color:#8b949e;font-size:12px;" id="lastUpdate"></span>
+    <span style="color:#8b949e;font-size:12px;">資料日 2026/11/23 ｜ 產出 2026-11-23 18:35 ｜ 掃描 2302/2364 檔</span>
+  </div>
+  <div class="mon-stats">
+    <span>監控: <strong id="stCount">0</strong></span>
+    <span>A級訊號: <strong id="stA" class="up">0</strong></span>
+    <span>B級訊號: <strong id="stB" style="color:#d29922">0</strong></span>
+    <span>上漲: <strong id="stUp" class="up">0</strong></span>
+    <span>下跌: <strong id="stDown" class="down">0</strong></span>
+  </div>
+  <div class="mon-wrap">
+  <table class="mon-tbl">
+    <thead><tr>
+      <th class="lft" data-k="id">代號</th>
+      <th class="lft" data-k="name">名稱</th>
+      <th data-k="screenGrade">選股等級</th>
+      <th data-k="screenScore">選股分</th>
+      <th data-k="market">市場</th>
+      <th data-k="price">現價</th>
+      <th data-k="chgPct">漲跌%</th>
+      <th data-k="volK">量(張)</th>
+      <th data-k="turnover">換手率</th>
+      <th data-k="ma17Gap">距MA17</th>
+      <th data-k="ma95Gap">距MA95</th>
+      <th data-k="score">盤中分</th>
+      <th data-k="grade">盤中評級</th>
+      <th>訊號</th>
+    </tr></thead>
+    <tbody id="mon-tbody"></tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ══════════ Tab 2：選股結果 ══════════ -->
+<div id="tab-screen" class="tab-panel">
+  <div style="padding:20px 16px 0">
+  <div class="meta">
+    死叉壓回 = MA17 下彎且在 MA95 上方 8%～下方 5%（即將或剛死叉）、當日最高價觸及 MA95（3% 內）但收盤未站上且距 MA95 8% 內、成交量≥1000張｜
+    跌破MA95 = 未死叉、MA17 下彎、近5日曾收在 MA95 上、近3日最高價觸及 MA95（3% 內）但今日收盤站不回且距 MA95 8% 內、成交量≥1000張｜
+    反彈壓MA17 = MA17 仍在 MA95 上、MA17 連3日下彎、前10日內曾收在 MA17 下方5%以上、當日最高價觸及 MA17（1% 內）、收盤不高於 MA17 1.5%、前3日沒碰過 MA17、成交量≥1000張｜
+    轉弱破大量低 = MA17 仍在 MA95 上、站上 MA17 10日後首次收破 → 5日內反彈碰 MA17（1% 內）收不上 → 3日內收盤跌破前10日最大量K低點且在 MA17 下、成交量≥1000張｜
+    高檔起跌 = 跌破雙均線、MA17 下彎、跌破前20日低、跌≥5%、收盤在高低區間30%以下、量≥前20日均量3倍且≥300張、距 MA17 ≤13%｜
+    核心分（max 12）= 均線轉空×3 + MA17下彎×1 + MA95×1 + CCI×2（已在0軸下×1）+ CCI死叉×2（已在訊號線下×1）+ MACD×2（死叉中且綠柱放大×2、死叉中或柱轉弱×1）+ 量能×1｜
+    位置分 = 距上方最近均線壓力加減分（甜蜜區+2 ～ 過度追空-3）｜觸發分含「觸MA95壓回」+1、「跌破大量低點」+2（6～60日前最大量K的低點，前5日內還在其上）、「反彈壓MA17」+1、「轉弱破大量低」+1｜
+    加分項（所有入選股）：回測下彎MA17未站上（近5日由下反彈碰下彎的 MA17 收不上）+1、轉弱破大量低時碰的是下彎 MA17 再 +1、均線乖離 MA17 高於 MA95 >30% +2；破線、破近10日大量低只標註不加分（依 2023/11～2026/11 回測）｜
+    停損價 = MA17，收盤站上就出場｜
+    風險扣分 = 量能差/超賣（最多-2）｜
+    換手率% = 當日成交股數 ÷ 流通股數 × 100（&gt;10% 紅字＝異常熱絡）｜
+    <strong style="color:#58a6ff">點名稱開玩股網技術分析</strong>
+  </div>
+  <div class="stat-bar" data-kind="個股">
+    <div class="stat"><div class="val">34</div>入選總數</div>
+    <div class="stat"><div class="val" style="color:#16a34a">13</div>A 級</div>
+    <div class="stat"><div class="val" style="color:#2563eb">12</div>B 級</div>
+    <div class="stat"><div class="val" style="color:#d97706">9</div>C 級</div>
+    <div class="stat"><div class="val" style="color:#6b7280">0</div>觀察</div>
+  </div>
+  <div class="stat-bar" data-kind="ETF">
+    <div class="stat"><div class="val">5</div>入選總數</div>
+    <div class="stat"><div class="val" style="color:#16a34a">2</div>A 級</div>
+    <div class="stat"><div class="val" style="color:#2563eb">2</div>B 級</div>
+    <div class="stat"><div class="val" style="color:#d97706">1</div>C 級</div>
+    <div class="stat"><div class="val" style="color:#6b7280">0</div>觀察</div>
+  </div>
+
+  <div class="search-bar">
+    <input id="search" type="text" placeholder="🔍 搜尋名稱 / 代號 / 產業…" oninput="filterTable()">
+  </div>
+  </div>
+  <div class="tbl-wrap" style="padding:0 16px 20px">
+  <table id="main-table">
+  <thead><tr><th onclick="sortTable(this)">訊號類型<span class="arrow">⇅</span></th><th onclick="sortTable(this)">等級<span class="arrow">⇅</span></th><th onclick="sortTable(this)">總分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">核心分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">觸發分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">位置分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">風險扣分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">代號<span class="arrow">⇅</span></th><th onclick="sortTable(this)">名稱<span class="arrow">⇅</span></th><th onclick="sortTable(this)">市場<span class="arrow">⇅</span></th><th onclick="sortTable(this)">產業<span class="arrow">⇅</span></th><th onclick="sortTable(this)">資料日期<span class="arrow">⇅</span></th><th onclick="sortTable(this)">收盤價<span class="arrow">⇅</span></th><th onclick="sortTable(this)">停損價<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA17<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA95<span class="arrow">⇅</span></th><th onclick="sortTable(this)">距MA17%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">距MA95%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">當日高距MA95%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">大量K(日期/低點)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">距大量低點%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">位置說明<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA17-MA95距離%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">死叉距今(日)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">CCI<span class="arrow">⇅</span></th><th onclick="sortTable(this)">CCI區間<span class="arrow">⇅</span></th><th onclick="sortTable(this)">DIF<span class="arrow">⇅</span></th><th onclick="sortTable(this)">DEA<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MACD柱<span class="arrow">⇅</span></th><th onclick="sortTable(this)">成交量(張)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">換手率%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">量比(5日)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">量比狀態<span class="arrow">⇅</span></th><th onclick="sortTable(this)">訊號摘要<span class="arrow">⇅</span></th><th onclick="sortTable(this)">風險提醒<span class="arrow">⇅</span></th></tr></thead>
+  <tbody id="tbody">
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>18</td><td>11</td><td>5</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>1216</td><td><a href="https://www.wantgoo.com/stock/1216/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 統一 技術分析">統一</a></td><td>上市</td><td>食品工業</td><td>2026/11/23</td><td>75.5</td><td>78.32</td><td>78.32</td><td>76.3</td><td>-3.60%</td><td>-1.05%</td><td>+3.15%</td><td>10/15 / 78.2</td><td>-3.45%</td><td>貼近均線壓力甜蜜區</td><td>+2.65%</td><td>-</td><td>-94.9</td><td>偏空</td><td>-0.1729</td><td>0.2437</td><td>-0.8331</td><td>20573</td><td>0.36%</td><td>1.22</td><td>→正常</td><td>即將死叉、MA17下彎、CCI下穿0軸、CCI死叉、MACD死叉中且綠柱放大、5日均量大於20日均量、收盤接近低點、觸MA95壓回、跌破大量低點(10/15)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>17</td><td>11</td><td>4</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>2453</td><td><a href="https://www.wantgoo.com/stock/2453/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 凌群 技術分析">凌群</a></td><td>上市</td><td>資訊服務業</td><td>2026/11/23</td><td>52.5</td><td>55.42</td><td>55.42</td><td>53.23</td><td>-5.27%</td><td>-1.37%</td><td>+1.63%</td><td>11/13 / 59.4</td><td>-11.62%</td><td>貼近均線壓力甜蜜區</td><td>+4.11%</td><td>-</td><td>-83.4</td><td>偏空</td><td>0.4774</td><td>0.9161</td><td>-0.8775</td><td>1737</td><td>1.74%</td><td>0.56</td><td>↓縮量</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI下穿0軸、CCI在訊號線下、MACD死叉、5日均量大於20日均量、觸MA95壓回、跌破大量低點(11/13)、破線、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>17</td><td>10</td><td>5</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>4904</td><td><a href="https://www.wantgoo.com/stock/4904/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 遠傳 技術分析">遠傳</a></td><td>上市</td><td>通信網路業</td><td>2026/11/23</td><td>103.0</td><td>109.18</td><td>109.18</td><td>104.99</td><td>-5.66%</td><td>-1.90%</td><td>+0.49%</td><td>11/09 / 106</td><td>-2.83%</td><td>貼近均線壓力甜蜜區</td><td>+3.99%</td><td>-</td><td>-143.9</td><td>超賣</td><td>-1.0031</td><td>-0.0688</td><td>-1.8686</td><td>10178</td><td>0.28%</td><td>0.95</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI死叉、MACD死叉中且綠柱放大、5日均量大於20日均量、收盤接近低點、觸MA95壓回、跌破大量低點(11/09)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>16</td><td>11</td><td>3</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>2633</td><td><a href="https://www.wantgoo.com/stock/2633/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 台灣高鐵 技術分析">台灣高鐵</a></td><td>上市</td><td>航運業</td><td>2026/11/23</td><td>24.9</td><td>25.65</td><td>25.65</td><td>25.89</td><td>-2.92%</td><td>-3.82%</td><td>-2.86%</td><td>09/18 / 25.7</td><td>-3.11%</td><td>貼近均線壓力甜蜜區</td><td>-0.93%</td><td>3</td><td>-159.3</td><td>超賣</td><td>-0.2135</td><td>-0.1285</td><td>-0.17</td><td>4709</td><td>0.08%</td><td>1.08</td><td>→正常</td><td>MA17下穿MA95(3日前)、空頭排列、MA17下彎、MA95走平下彎、CCI在0軸下、CCI死叉、MACD死叉中且綠柱放大、5日均量大於20日均量、收盤接近低點、觸MA95壓回、破近10日大量低(25)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>跌破MA95</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>16</td><td>12</td><td>3</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#8b949e;">0</span></td><td>6150</td><td><a href="https://www.wantgoo.com/stock/6150/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 撼訊 技術分析">撼訊</a></td><td>上櫃</td><td>電腦及週邊設備業</td><td>2026/11/23</td><td>60.4</td><td>70.99</td><td>70.99</td><td>63.42</td><td>-14.92%</td><td>-4.76%</td><td>+0.28%</td><td>11/12 / 77</td><td>-21.56%</td><td>距均線壓力可接受</td><td>+11.94%</td><td>-</td><td>-119.5</td><td>超賣</td><td>0.6785</td><td>1.9547</td><td>-2.5523</td><td>1603</td><td>3.32%</td><td>0.49</td><td>↓縮量</td><td>跌破MA95、MA17下彎、MA95走平下彎、CCI下穿0軸、CCI死叉、MACD死叉、5日均量大於20日均量、觸MA95壓回、跌破大量低點(11/12)</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>16</td><td>10</td><td>5</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#8b949e;">0</span></td><td>9904</td><td><a href="https://www.wantgoo.com/stock/9904/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 寶成 技術分析">寶成</a></td><td>上市</td><td>運動休閒</td><td>2026/11/23</td><td>23.95</td><td>25.66</td><td>25.66</td><td>24.89</td><td>-6.66%</td><td>-3.78%</td><td>-0.76%</td><td>10/28 / 25.1</td><td>-4.58%</td><td>距均線壓力可接受</td><td>+3.09%</td><td>-</td><td>-245.9</td><td>超賣</td><td>-0.1648</td><td>0.0764</td><td>-0.4824</td><td>27432</td><td>0.93%</td><td>0.95</td><td>→正常</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、5日均量大於20日均量、收盤接近低點、觸MA95壓回、跌破大量低點(10/28)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>跌破MA95</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>15</td><td>10</td><td>4</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#8b949e;">0</span></td><td>2609</td><td><a href="https://www.wantgoo.com/stock/2609/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 陽明 技術分析">陽明</a></td><td>上市</td><td>航運業</td><td>2026/11/23</td><td>54.5</td><td>59.26</td><td>59.26</td><td>57.06</td><td>-8.03%</td><td>-4.49%</td><td>-3.79%</td><td>08/31 / 56.3</td><td>-3.20%</td><td>距均線壓力可接受</td><td>+3.86%</td><td>-</td><td>-186.9</td><td>超賣</td><td>-1.307</td><td>-0.6327</td><td>-1.3487</td><td>12436</td><td>0.36%</td><td>0.63</td><td>↓縮量</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI死叉、MACD死叉中且綠柱放大、5日均量大於20日均量、觸MA95壓回、跌破大量低點(08/31)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="ETF"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>15</td><td>9</td><td>5</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#8b949e;">0</span></td><td>00701</td><td><a href="https://www.wantgoo.com/stock/00701/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 國泰股利精選30 技術分析">國泰股利精選30</a></td><td>上市</td><td>ETF·股票</td><td>2026/11/23</td><td>38.41</td><td>41.34</td><td>41.34</td><td>39.63</td><td>-7.09%</td><td>-3.08%</td><td>-0.83%</td><td>09/01 / 38.72</td><td>-0.80%</td><td>距均線壓力可接受</td><td>+4.31%</td><td>-</td><td>-230.6</td><td>超賣</td><td>-0.5509</td><td>-0.1307</td><td>-0.8404</td><td>1193</td><td>-</td><td>1.33</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、5日均量大於20日均量、收盤接近低點、觸MA95壓回、跌破大量低點(09/01)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>14</td><td>10</td><td>2</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>4961</td><td><a href="https://www.wantgoo.com/stock/4961/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 天鈺 技術分析">天鈺</a></td><td>上市</td><td>半導體業</td><td>2026/11/23</td><td>172.0</td><td>175.18</td><td>175.18</td><td>172.4</td><td>-1.82%</td><td>-0.23%</td><td>+2.67%</td><td>10/16 / 187</td><td>-8.02%</td><td>貼近均線壓力甜蜜區</td><td>+1.61%</td><td>-</td><td>-69.1</td><td>偏空</td><td>-2.3057</td><td>-1.2943</td><td>-2.023</td><td>1632</td><td>1.36%</td><td>1.57</td><td>↑量能增加</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI死叉、MACD死叉中、5日均量大於20日均量、觸MA95壓回、回測下彎MA17未站上+1、量比增溫(1.57)</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>14</td><td>9</td><td>3</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>5880</td><td><a href="https://www.wantgoo.com/stock/5880/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 合庫金 技術分析">合庫金</a></td><td>上市</td><td>金融保險業</td><td>2026/11/23</td><td>25.9</td><td>27.96</td><td>27.96</td><td>26.16</td><td>-7.37%</td><td>-0.99%</td><td>+1.30%</td><td>08/31 / 25.05</td><td>+3.39%</td><td>貼近均線壓力甜蜜區</td><td>+6.88%</td><td>-</td><td>-243.6</td><td>超賣</td><td>-0.1576</td><td>0.1499</td><td>-0.615</td><td>24888</td><td>0.15%</td><td>1.12</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、5日均量大於20日均量、收盤接近低點、觸MA95壓回、破近10日大量低(26.2)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>14</td><td>9</td><td>3</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>1229</td><td><a href="https://www.wantgoo.com/stock/1229/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 聯華 技術分析">聯華</a></td><td>上市</td><td>食品工業</td><td>2026/11/23</td><td>38.55</td><td>38.86</td><td>38.86</td><td>40.45</td><td>-0.80%</td><td>-4.70%</td><td>-2.84%</td><td>09/18 / 40.15</td><td>-3.99%</td><td>貼近均線壓力甜蜜區</td><td>-3.93%</td><td>-</td><td>-34.1</td><td>偏空</td><td>-0.3033</td><td>-0.3821</td><td>0.1576</td><td>2754</td><td>0.15%</td><td>0.75</td><td>↓縮量</td><td>空頭排列、MA17下彎、MA95走平下彎、CCI下穿0軸、MACD柱轉弱、5日均量大於20日均量、收盤接近低點、觸MA95壓回、破近10日大量低(38.6)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="ETF"><td>跌破MA95</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>14</td><td>10</td><td>4</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>00917</td><td><a href="https://www.wantgoo.com/stock/00917/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 中信特選金融 技術分析">中信特選金融</a></td><td>上市</td><td>ETF·股票</td><td>2026/11/23</td><td>22.65</td><td>23.67</td><td>23.67</td><td>23.53</td><td>-4.31%</td><td>-3.74%</td><td>-3.61%</td><td>11/05 / 23.65</td><td>-4.23%</td><td>距均線壓力可接受</td><td>+0.59%</td><td>-</td><td>-147.9</td><td>超賣</td><td>0.0322</td><td>0.1833</td><td>-0.3021</td><td>1632</td><td>-</td><td>2.28</td><td>📈大量放大</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI下穿0軸、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(11/05)、破線、量比強(2.28)</td><td>量能趨勢不佳</td></tr>
+<tr class="row-a" data-kind="個股"><td>跌破MA95</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>14</td><td>10</td><td>4</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>6234</td><td><a href="https://www.wantgoo.com/stock/6234/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 高僑 技術分析">高僑</a></td><td>上櫃</td><td>光電業</td><td>2026/11/23</td><td>38.2</td><td>48.41</td><td>48.41</td><td>40.19</td><td>-21.09%</td><td>-4.95%</td><td>-2.09%</td><td>11/12 / 51.8</td><td>-26.25%</td><td>距均線壓力可接受</td><td>+20.45%</td><td>-</td><td>-177.2</td><td>超賣</td><td>0.0352</td><td>1.6882</td><td>-3.306</td><td>3138</td><td>3.13%</td><td>0.25</td><td>↓縮量</td><td>跌破MA95、MA17下彎、MA95走平下彎、CCI下穿0軸、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(11/12)、回測下彎MA17未站上+1</td><td>量能趨勢不佳</td></tr>
+<tr class="row-a" data-kind="個股"><td>跌破MA95</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>14</td><td>11</td><td>3</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#8b949e;">0</span></td><td>6885</td><td><a href="https://www.wantgoo.com/stock/6885/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 全福生技 技術分析">全福生技</a></td><td>上市</td><td>生技醫療業</td><td>2026/11/23</td><td>23.35</td><td>27.19</td><td>27.19</td><td>25.34</td><td>-14.12%</td><td>-7.85%</td><td>-5.29%</td><td>10/15 / 32.6</td><td>-28.37%</td><td>距均線壓力中性</td><td>+7.30%</td><td>-</td><td>-232.1</td><td>超賣</td><td>-0.8071</td><td>-0.3995</td><td>-0.8153</td><td>1619</td><td>1.22%</td><td>2.37</td><td>📈大量放大</td><td>即將死叉、MA17下彎、CCI下穿0軸、CCI死叉、MACD死叉中且綠柱放大、5日均量大於20日均量、觸MA95壓回、回測下彎MA17未站上+1、量比強(2.37)</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>跌破MA95</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>14</td><td>10</td><td>4</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#8b949e;">0</span></td><td>2891</td><td><a href="https://www.wantgoo.com/stock/2891/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 中信金 技術分析">中信金</a></td><td>上市</td><td>金融保險業</td><td>2026/11/23</td><td>63.8</td><td>73.97</td><td>73.97</td><td>68.47</td><td>-13.75%</td><td>-6.82%</td><td>-3.32%</td><td>10/15 / 70.7</td><td>-9.76%</td><td>距均線壓力中性</td><td>+8.03%</td><td>-</td><td>-362.0</td><td>超賣</td><td>-0.4237</td><td>0.8667</td><td>-2.5808</td><td>116057</td><td>0.59%</td><td>1.78</td><td>↑量能增加</td><td>跌破MA95、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、5日均量大於20日均量、觸MA95壓回、跌破大量低點(10/15)、回測下彎MA17未站上+1、量比增溫(1.78)</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>13</td><td>9</td><td>4</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>6425</td><td><a href="https://www.wantgoo.com/stock/6425/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 易發 技術分析">易發</a></td><td>上櫃</td><td>電機機械</td><td>2026/11/23</td><td>63.4</td><td>71.15</td><td>71.15</td><td>66.3</td><td>-10.89%</td><td>-4.37%</td><td>-4.37%</td><td>11/03 / 74</td><td>-14.32%</td><td>距均線壓力可接受</td><td>+7.32%</td><td>-</td><td>-120.5</td><td>超賣</td><td>-1.9339</td><td>-0.3489</td><td>-3.1699</td><td>1164</td><td>2.30%</td><td>0.67</td><td>↓縮量</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(11/03)、回測下彎MA17未站上+1</td><td>量能趨勢不佳</td></tr>
+<tr class="row-b" data-kind="個股"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>13</td><td>9</td><td>5</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>4526</td><td><a href="https://www.wantgoo.com/stock/4526/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 東台 技術分析">東台</a></td><td>上市</td><td>電機機械</td><td>2026/11/23</td><td>33.7</td><td>50.98</td><td>50.98</td><td>35.83</td><td>-33.90%</td><td>-5.94%</td><td>-5.11%</td><td>10/29 / 50.2</td><td>-32.87%</td><td>距均線壓力中性</td><td>+42.28%</td><td>-</td><td>-186.8</td><td>超賣</td><td>-0.2611</td><td>2.8963</td><td>-6.3148</td><td>12295</td><td>4.88%</td><td>0.86</td><td>→正常</td><td>跌破MA95、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(10/29)、均線乖離42%+2</td><td>量能趨勢不佳</td></tr>
+<tr class="row-b" data-kind="個股"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>12</td><td>10</td><td>1</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#f87171;">-1</span></td><td>3703</td><td><a href="https://www.wantgoo.com/stock/3703/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 欣陸 技術分析">欣陸</a></td><td>上市</td><td>建材營造業</td><td>2026/11/23</td><td>20.2</td><td>21.95</td><td>21.95</td><td>20.45</td><td>-7.97%</td><td>-1.22%</td><td>+0.73%</td><td>08/31 / 19.15</td><td>+5.48%</td><td>貼近均線壓力甜蜜區</td><td>+7.33%</td><td>-</td><td>-99.3</td><td>偏空</td><td>0.3025</td><td>0.5732</td><td>-0.5414</td><td>2036</td><td>0.25%</td><td>1.20</td><td>→正常</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI下穿0軸、CCI在訊號線下、MACD死叉、觸MA95壓回</td><td>量能趨勢不佳</td></tr>
+<tr class="row-b" data-kind="個股"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>12</td><td>9</td><td>1</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>2474</td><td><a href="https://www.wantgoo.com/stock/2474/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 可成 技術分析">可成</a></td><td>上市</td><td>其他電子業</td><td>2026/11/23</td><td>193.0</td><td>191.44</td><td>191.44</td><td>197.64</td><td>+0.81%</td><td>-2.35%</td><td>-1.34%</td><td>09/01 / 208</td><td>-7.21%</td><td>貼近均線壓力甜蜜區</td><td>-3.14%</td><td>-</td><td>2.1</td><td>中性</td><td>-0.6119</td><td>-1.5617</td><td>1.8996</td><td>2676</td><td>0.53%</td><td>0.63</td><td>↓縮量</td><td>空頭排列、MA17下彎、MA95走平下彎、CCI死叉、MACD柱轉弱、5日均量大於20日均量、觸MA95壓回</td><td>-</td></tr>
+<tr class="row-b" data-kind="ETF"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>12</td><td>8</td><td>4</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>00926</td><td><a href="https://www.wantgoo.com/stock/00926/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 凱基全球菁英55 技術分析">凱基全球菁英55</a></td><td>上市</td><td>ETF·股票</td><td>2026/11/23</td><td>25.63</td><td>27.04</td><td>27.04</td><td>26.48</td><td>-5.21%</td><td>-3.21%</td><td>-2.98%</td><td>11/10 / 27.16</td><td>-5.63%</td><td>距均線壓力可接受</td><td>+2.11%</td><td>-</td><td>-237.5</td><td>超賣</td><td>-0.2317</td><td>-0.0265</td><td>-0.4104</td><td>1241</td><td>-</td><td>2.03</td><td>📈大量放大</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(11/10)、量比強(2.03)</td><td>量能趨勢不佳</td></tr>
+<tr class="row-b" data-kind="ETF"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>12</td><td>11</td><td>1</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#8b949e;">0</span></td><td>00713</td><td><a href="https://www.wantgoo.com/stock/00713/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 元大台灣高息低波 技術分析">元大台灣高息低波</a></td><td>上市</td><td>ETF·股票</td><td>2026/11/23</td><td>58.0</td><td>62.64</td><td>62.64</td><td>61.82</td><td>-7.41%</td><td>-6.18%</td><td>-4.89%</td><td>10/15 / 64.75</td><td>-10.42%</td><td>距均線壓力中性</td><td>+1.33%</td><td>-</td><td>-200.3</td><td>超賣</td><td>-1.1572</td><td>-0.5015</td><td>-1.3113</td><td>11699</td><td>-</td><td>1.69</td><td>↑量能增加</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI死叉、MACD死叉中且綠柱放大、5日均量大於20日均量、觸MA95壓回、量比增溫(1.69)</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>12</td><td>10</td><td>2</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#8b949e;">0</span></td><td>1102</td><td><a href="https://www.wantgoo.com/stock/1102/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 亞泥 技術分析">亞泥</a></td><td>上市</td><td>水泥工業</td><td>2026/11/23</td><td>32.2</td><td>35.83</td><td>35.83</td><td>34.9</td><td>-10.13%</td><td>-7.74%</td><td>-5.73%</td><td>10/15 / 37.2</td><td>-13.44%</td><td>距均線壓力中性</td><td>+2.66%</td><td>-</td><td>-187.1</td><td>超賣</td><td>-0.9685</td><td>-0.3995</td><td>-1.138</td><td>10335</td><td>0.29%</td><td>1.10</td><td>→正常</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、5日均量大於20日均量、收盤接近低點、觸MA95壓回</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>11</td><td>7</td><td>2</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>2206</td><td><a href="https://www.wantgoo.com/stock/2206/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 三陽工業 技術分析">三陽工業</a></td><td>上市</td><td>汽車工業</td><td>2026/11/23</td><td>61.4</td><td>62.18</td><td>62.18</td><td>62.68</td><td>-1.25%</td><td>-2.04%</td><td>-2.04%</td><td>09/18 / 63.3</td><td>-3.00%</td><td>貼近均線壓力甜蜜區</td><td>-0.80%</td><td>2</td><td>-94.5</td><td>偏空</td><td>-0.6424</td><td>-0.4853</td><td>-0.3142</td><td>1127</td><td>0.15%</td><td>1.46</td><td>→正常</td><td>MA17下穿MA95(2日前)、空頭排列、MA17下彎、CCI在0軸下、MACD死叉中、5日均量大於20日均量、觸MA95壓回、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>11</td><td>9</td><td>1</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#8b949e;">0</span></td><td>2801</td><td><a href="https://www.wantgoo.com/stock/2801/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 彰銀 技術分析">彰銀</a></td><td>上市</td><td>金融保險業</td><td>2026/11/23</td><td>25.1</td><td>28.25</td><td>28.25</td><td>26.14</td><td>-11.15%</td><td>-3.98%</td><td>-1.87%</td><td>09/17 / 28.85</td><td>-13.00%</td><td>距均線壓力可接受</td><td>+8.07%</td><td>-</td><td>-193.2</td><td>超賣</td><td>-0.6103</td><td>-0.1485</td><td>-0.9237</td><td>34784</td><td>0.29%</td><td>1.23</td><td>→正常</td><td>跌破MA95、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、5日均量大於20日均量、觸MA95壓回、破近10日大量低(25.2)</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>11</td><td>9</td><td>1</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#8b949e;">0</span></td><td>2027</td><td><a href="https://www.wantgoo.com/stock/2027/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 大成鋼 技術分析">大成鋼</a></td><td>上市</td><td>鋼鐵工業</td><td>2026/11/23</td><td>44.75</td><td>47.17</td><td>47.17</td><td>46.79</td><td>-5.13%</td><td>-4.36%</td><td>-2.12%</td><td>11/13 / 44.25</td><td>+1.13%</td><td>距均線壓力可接受</td><td>+0.81%</td><td>-</td><td>-120.6</td><td>超賣</td><td>-1.15</td><td>-0.6644</td><td>-0.9711</td><td>29824</td><td>1.27%</td><td>0.99</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI死叉、MACD死叉中、5日均量大於20日均量、觸MA95壓回</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>11</td><td>8</td><td>3</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>2006</td><td><a href="https://www.wantgoo.com/stock/2006/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 東和鋼鐵 技術分析">東和鋼鐵</a></td><td>上市</td><td>鋼鐵工業</td><td>2026/11/23</td><td>79.3</td><td>85.12</td><td>85.12</td><td>82.19</td><td>-6.84%</td><td>-3.52%</td><td>-1.93%</td><td>09/18 / 82.9</td><td>-4.34%</td><td>距均線壓力可接受</td><td>+3.56%</td><td>-</td><td>-138.0</td><td>超賣</td><td>-2.0225</td><td>-1.014</td><td>-2.0171</td><td>1441</td><td>0.20%</td><td>0.97</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI死叉、MACD死叉中、觸MA95壓回、跌破大量低點(09/18)</td><td>量能趨勢不佳</td></tr>
+<tr class="row-b" data-kind="個股"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>11</td><td>10</td><td>1</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#8b949e;">0</span></td><td>2010</td><td><a href="https://www.wantgoo.com/stock/2010/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 春源 技術分析">春源</a></td><td>上市</td><td>鋼鐵工業</td><td>2026/11/23</td><td>20.5</td><td>22.43</td><td>22.43</td><td>22.23</td><td>-8.60%</td><td>-7.78%</td><td>-6.43%</td><td>10/16 / 22.95</td><td>-10.68%</td><td>距均線壓力中性</td><td>+0.90%</td><td>-</td><td>-271.4</td><td>超賣</td><td>-0.4013</td><td>-0.1222</td><td>-0.5582</td><td>2175</td><td>0.34%</td><td>1.36</td><td>→正常</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、5日均量大於20日均量、觸MA95壓回</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>11</td><td>8</td><td>4</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>5904</td><td><a href="https://www.wantgoo.com/stock/5904/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 寶雅 技術分析">寶雅</a></td><td>上櫃</td><td>居家生活</td><td>2026/11/23</td><td>67.1</td><td>73.37</td><td>73.37</td><td>71.39</td><td>-8.55%</td><td>-6.01%</td><td>-5.59%</td><td>09/17 / 71</td><td>-5.49%</td><td>距均線壓力中性</td><td>+2.77%</td><td>-</td><td>-337.6</td><td>超賣</td><td>-0.5511</td><td>0.3508</td><td>-1.8038</td><td>6186</td><td>0.58%</td><td>1.78</td><td>↑量能增加</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(09/17)、回測下彎MA17未站上+1、量比增溫(1.78)</td><td>量能趨勢不佳</td></tr>
+<tr class="row-b" data-kind="個股"><td>跌破MA95</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>11</td><td>8</td><td>4</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>3029</td><td><a href="https://www.wantgoo.com/stock/3029/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 零壹 技術分析">零壹</a></td><td>上市</td><td>資訊服務業</td><td>2026/11/23</td><td>107.0</td><td>120.91</td><td>120.91</td><td>113.77</td><td>-11.50%</td><td>-5.95%</td><td>-3.75%</td><td>09/14 / 116</td><td>-7.76%</td><td>距均線壓力中性</td><td>+6.28%</td><td>-</td><td>-157.3</td><td>超賣</td><td>-1.3178</td><td>0.8715</td><td>-4.3787</td><td>2604</td><td>1.58%</td><td>0.41</td><td>↓縮量</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(09/14)、回測下彎MA17未站上+1</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="ETF"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>10</td><td>9</td><td>1</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>00646</td><td><a href="https://www.wantgoo.com/stock/00646/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 元大S&P500 技術分析">元大S&P500</a></td><td>上市</td><td>ETF·股票</td><td>2026/11/23</td><td>73.45</td><td>77.33</td><td>77.33</td><td>77.21</td><td>-5.02%</td><td>-4.87%</td><td>-4.87%</td><td>10/29 / 78.7</td><td>-6.67%</td><td>距均線壓力可接受</td><td>+0.16%</td><td>-</td><td>-234.1</td><td>超賣</td><td>-0.7479</td><td>-0.2365</td><td>-1.0229</td><td>4157</td><td>-</td><td>1.24</td><td>→正常</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、破近10日大量低(73.9)</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>10</td><td>9</td><td>1</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>1802</td><td><a href="https://www.wantgoo.com/stock/1802/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 台玻 技術分析">台玻</a></td><td>上市</td><td>玻璃陶瓷</td><td>2026/11/23</td><td>58.1</td><td>66.8</td><td>66.8</td><td>60.27</td><td>-13.02%</td><td>-3.60%</td><td>-3.60%</td><td>11/12 / 78.2</td><td>-25.70%</td><td>距均線壓力可接受</td><td>+10.83%</td><td>-</td><td>-121.4</td><td>超賣</td><td>-0.4166</td><td>1.5259</td><td>-3.8851</td><td>186777</td><td><span style="color:#fbbf24;">6.42%</span></td><td>1.23</td><td>→正常</td><td>跌破MA95、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>10</td><td>10</td><td>1</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>6609</td><td><a href="https://www.wantgoo.com/stock/6609/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 瀧澤科 技術分析">瀧澤科</a></td><td>上櫃</td><td>電機機械</td><td>2026/11/23</td><td>38.6</td><td>47.63</td><td>47.63</td><td>41.09</td><td>-18.96%</td><td>-6.06%</td><td>-4.72%</td><td>11/13 / 58.4</td><td>-33.90%</td><td>距均線壓力中性</td><td>+15.92%</td><td>-</td><td>-126.1</td><td>超賣</td><td>0.7199</td><td>2.203</td><td>-2.9662</td><td>1101</td><td>1.52%</td><td>0.44</td><td>↓縮量</td><td>跌破MA95、MA17下彎、MA95走平下彎、CCI下穿0軸、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、破線</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>10</td><td>9</td><td>2</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>2034</td><td><a href="https://www.wantgoo.com/stock/2034/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 允強 技術分析">允強</a></td><td>上市</td><td>鋼鐵工業</td><td>2026/11/23</td><td>20.1</td><td>22.51</td><td>22.51</td><td>21.31</td><td>-10.71%</td><td>-5.68%</td><td>-4.27%</td><td>09/30 / 23.8</td><td>-15.55%</td><td>距均線壓力中性</td><td>+5.63%</td><td>-</td><td>-184.3</td><td>超賣</td><td>-0.4969</td><td>-0.1013</td><td>-0.7912</td><td>1394</td><td>0.26%</td><td>0.70</td><td>↓縮量</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、回測下彎MA17未站上+1</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>10</td><td>8</td><td>3</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>4770</td><td><a href="https://www.wantgoo.com/stock/4770/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 上品 技術分析">上品</a></td><td>上市</td><td>化學工業</td><td>2026/11/23</td><td>232.0</td><td>276.94</td><td>276.94</td><td>245.27</td><td>-16.23%</td><td>-5.41%</td><td>-5.21%</td><td>10/21 / 282.5</td><td>-17.88%</td><td>距均線壓力中性</td><td>+12.91%</td><td>-</td><td>-225.7</td><td>超賣</td><td>-6.7227</td><td>1.3807</td><td>-16.2068</td><td>1201</td><td>1.50%</td><td>1.06</td><td>→正常</td><td>跌破MA95、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回、跌破大量低點(10/21)</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>死叉壓回</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>9</td><td>8</td><td>1</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>6505</td><td><a href="https://www.wantgoo.com/stock/6505/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 台塑化 技術分析">台塑化</a></td><td>上市</td><td>油電燃氣業</td><td>2026/11/23</td><td>81.7</td><td>90.29</td><td>90.29</td><td>84.64</td><td>-9.51%</td><td>-3.47%</td><td>+1.13%</td><td>10/14 / 117</td><td>-30.17%</td><td>距均線壓力可接受</td><td>+6.68%</td><td>-</td><td>-121.3</td><td>超賣</td><td>-4.0185</td><td>-2.61</td><td>-2.8169</td><td>21389</td><td>0.22%</td><td>1.31</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI死叉、MACD死叉中、觸MA95壓回</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>死叉壓回</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>9</td><td>8</td><td>1</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>1101</td><td><a href="https://www.wantgoo.com/stock/1101/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 台泥 技術分析">台泥</a></td><td>上市</td><td>水泥工業</td><td>2026/11/23</td><td>24.4</td><td>26.78</td><td>26.78</td><td>25.16</td><td>-8.89%</td><td>-3.02%</td><td>-1.03%</td><td>08/31 / 24.05</td><td>+1.46%</td><td>距均線壓力可接受</td><td>+6.44%</td><td>-</td><td>-212.4</td><td>超賣</td><td>-0.3444</td><td>0.0661</td><td>-0.8209</td><td>42107</td><td>0.56%</td><td>1.16</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>9</td><td>8</td><td>2</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>6269</td><td><a href="https://www.wantgoo.com/stock/6269/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 台郡 技術分析">台郡</a></td><td>上市</td><td>電子零組件業</td><td>2026/11/23</td><td>60.9</td><td>69.76</td><td>69.76</td><td>66.02</td><td>-12.70%</td><td>-7.76%</td><td>-7.76%</td><td>10/19 / 79.3</td><td>-23.20%</td><td>距均線壓力中性</td><td>+5.66%</td><td>-</td><td>-141.7</td><td>超賣</td><td>-2.3074</td><td>-0.2613</td><td>-4.0921</td><td>13267</td><td>4.14%</td><td>0.68</td><td>↓縮量</td><td>即將死叉、MA17下彎、MA95走平下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中、觸MA95壓回、回測下彎MA17未站上+1</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>8</td><td>7</td><td>1</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#f87171;">-1</span></td><td>1303</td><td><a href="https://www.wantgoo.com/stock/1303/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 南亞 技術分析">南亞</a></td><td>上市</td><td>塑膠工業</td><td>2026/11/23</td><td>226.5</td><td>267.35</td><td>267.35</td><td>234.51</td><td>-15.28%</td><td>-3.42%</td><td>-3.42%</td><td>08/28 / 219</td><td>+3.42%</td><td>距均線壓力可接受</td><td>+14.00%</td><td>-</td><td>-147.8</td><td>超賣</td><td>-12.4019</td><td>-3.5844</td><td>-17.6349</td><td>128628</td><td>1.62%</td><td>1.47</td><td>→正常</td><td>跌破MA95、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中、觸MA95壓回</td><td>量能趨勢不佳</td></tr>
+<tr class="row-c" data-kind="個股"><td>跌破MA95</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>8</td><td>8</td><td>1</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>1815</td><td><a href="https://www.wantgoo.com/stock/1815/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 富喬 技術分析">富喬</a></td><td>上櫃</td><td>電子零組件業</td><td>2026/11/23</td><td>102.5</td><td>125.26</td><td>125.26</td><td>109.46</td><td>-18.17%</td><td>-6.36%</td><td>-4.53%</td><td>11/12 / 133</td><td>-22.93%</td><td>距均線壓力中性</td><td>+14.43%</td><td>-</td><td>-191.3</td><td>超賣</td><td>-5.3324</td><td>-1.2903</td><td>-8.0842</td><td>76438</td><td><span style="color:#f87171;font-weight:bold;">12.45%</span></td><td>0.98</td><td>→正常</td><td>跌破MA95、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉中且綠柱放大、觸MA95壓回</td><td>量能趨勢不佳</td></tr>
+
+  </tbody>
+  </table>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  嵌入盤後選股資料（由 Python 產生）
+// ════════════════════════════════════════════════════
+const SCREEN_DATA = [{"id": "1216", "name": "統一", "market": "tse", "kind": "個股", "grade": "A", "score": 18, "breakdown": false, "ma17r": false, "weakb": false, "close": 75.5, "volK": 20573, "vr5": 1.22, "ma17": 78.32, "ma95": 76.3, "s16": 1251.1999999999998, "s94": 7173.7156189550215, "shares": 5714722222}, {"id": "2453", "name": "凌群", "market": "tse", "kind": "個股", "grade": "A", "score": 17, "breakdown": false, "ma17r": false, "weakb": false, "close": 52.5, "volK": 1737, "vr5": 0.56, "ma17": 55.42, "ma95": 53.23, "s16": 889.4000000000001, "s94": 5001.724694136632, "shares": 99827586}, {"id": "4904", "name": "遠傳", "market": "tse", "kind": "個股", "grade": "A", "score": 17, "breakdown": false, "ma17r": false, "weakb": false, "close": 103.0, "volK": 10178, "vr5": 0.95, "ma17": 109.18, "ma95": 104.99, "s16": 1742.0, "s94": 9874.890719604491, "shares": 3635000000}, {"id": "2633", "name": "台灣高鐵", "market": "tse", "kind": "個股", "grade": "A", "score": 16, "breakdown": false, "ma17r": false, "weakb": false, "close": 24.9, "volK": 4709, "vr5": 1.08, "ma17": 25.65, "ma95": 25.89, "s16": 409.7, "s94": 2434.384784764829, "shares": 5886250000}, {"id": "6150", "name": "撼訊", "market": "otc", "kind": "個股", "grade": "A", "score": 16, "breakdown": false, "ma17r": false, "weakb": false, "close": 60.4, "volK": 1603, "vr5": 0.49, "ma17": 70.99, "ma95": 63.42, "s16": 1141.8, "s94": 5962.360681878546, "shares": 48283133}, {"id": "9904", "name": "寶成", "market": "tse", "kind": "個股", "grade": "A", "score": 16, "breakdown": false, "ma17r": false, "weakb": false, "close": 23.95, "volK": 27432, "vr5": 0.95, "ma17": 25.66, "ma95": 24.89, "s16": 410.35, "s94": 2340.1, "shares": 2949677419}, {"id": "2609", "name": "陽明", "market": "tse", "kind": "個股", "grade": "A", "score": 15, "breakdown": false, "ma17r": false, "weakb": false, "close": 54.5, "volK": 12436, "vr5": 0.63, "ma17": 59.26, "ma95": 57.06, "s16": 944.0, "s94": 5369.912373901793, "shares": 3454444444}, {"id": "00701", "name": "國泰股利精選30", "market": "tse", "kind": "ETF", "grade": "A", "score": 15, "breakdown": false, "ma17r": false, "weakb": false, "close": 38.41, "volK": 1193, "vr5": 1.33, "ma17": 41.34, "ma95": 39.63, "s16": 659.8399999999999, "s94": 3726.8585797979536}, {"id": "4961", "name": "天鈺", "market": "tse", "kind": "個股", "grade": "A", "score": 14, "breakdown": false, "ma17r": false, "weakb": false, "close": 172.0, "volK": 1632, "vr5": 1.57, "ma17": 175.18, "ma95": 172.4, "s16": 2794.5, "s94": 16201.0, "shares": 120000000}, {"id": "5880", "name": "合庫金", "market": "tse", "kind": "個股", "grade": "A", "score": 14, "breakdown": false, "ma17r": false, "weakb": false, "close": 25.9, "volK": 24888, "vr5": 1.12, "ma17": 27.96, "ma95": 26.16, "s16": 446.29999999999995, "s94": 2461.280178451538, "shares": 16592000000}, {"id": "1229", "name": "聯華", "market": "tse", "kind": "個股", "grade": "A", "score": 14, "breakdown": false, "ma17r": false, "weakb": false, "close": 38.55, "volK": 2754, "vr5": 0.75, "ma17": 38.86, "ma95": 40.45, "s16": 621.0, "s94": 3801.5610389709473, "shares": 1836000000}, {"id": "00917", "name": "中信特選金融", "market": "tse", "kind": "ETF", "grade": "A", "score": 14, "breakdown": false, "ma17r": false, "weakb": false, "close": 22.65, "volK": 1632, "vr5": 2.28, "ma17": 23.67, "ma95": 23.53, "s16": 378.81000000000006, "s94": 2212.72}, {"id": "6234", "name": "高僑", "market": "otc", "kind": "個股", "grade": "A", "score": 14, "breakdown": false, "ma17r": false, "weakb": false, "close": 38.2, "volK": 3138, "vr5": 0.25, "ma17": 48.41, "ma95": 40.19, "s16": 774.6, "s94": 3768.041291854686, "shares": 100255591}, {"id": "6885", "name": "全福生技", "market": "tse", "kind": "個股", "grade": "A", "score": 14, "breakdown": false, "ma17r": false, "weakb": false, "close": 23.35, "volK": 1619, "vr5": 2.37, "ma17": 27.19, "ma95": 25.34, "s16": 434.20000000000005, "s94": 2385.4, "shares": 132704918}, {"id": "2891", "name": "中信金", "market": "tse", "kind": "個股", "grade": "A", "score": 14, "breakdown": false, "ma17r": false, "weakb": false, "close": 63.8, "volK": 116057, "vr5": 1.78, "ma17": 73.97, "ma95": 68.47, "s16": 1181.7, "s94": 6436.038476617079, "shares": 19670677966}, {"id": "6425", "name": "易發", "market": "otc", "kind": "個股", "grade": "B", "score": 13, "breakdown": false, "ma17r": false, "weakb": false, "close": 63.4, "volK": 1164, "vr5": 0.67, "ma17": 71.15, "ma95": 66.3, "s16": 1134.8, "s94": 6225.2, "shares": 50608696}, {"id": "4526", "name": "東台", "market": "tse", "kind": "個股", "grade": "B", "score": 13, "breakdown": false, "ma17r": false, "weakb": false, "close": 33.7, "volK": 12295, "vr5": 0.86, "ma17": 50.98, "ma95": 35.83, "s16": 810.6, "s94": 3364.0779582561895, "shares": 251946721}, {"id": "3703", "name": "欣陸", "market": "tse", "kind": "個股", "grade": "B", "score": 12, "breakdown": false, "ma17r": false, "weakb": false, "close": 20.2, "volK": 2036, "vr5": 1.2, "ma17": 21.95, "ma95": 20.45, "s16": 352.4, "s94": 1921.4500000000003, "shares": 814400000}, {"id": "2474", "name": "可成", "market": "tse", "kind": "個股", "grade": "B", "score": 12, "breakdown": false, "ma17r": false, "weakb": false, "close": 193.0, "volK": 2676, "vr5": 0.63, "ma17": 191.44, "ma95": 197.64, "s16": 3061.5, "s94": 18579.5, "shares": 504905660}, {"id": "00926", "name": "凱基全球菁英55", "market": "tse", "kind": "ETF", "grade": "B", "score": 12, "breakdown": false, "ma17r": false, "weakb": false, "close": 25.63, "volK": 1241, "vr5": 2.03, "ma17": 27.04, "ma95": 26.48, "s16": 432.24, "s94": 2490.5999999999995}, {"id": "00713", "name": "元大台灣高息低波", "market": "tse", "kind": "ETF", "grade": "B", "score": 12, "breakdown": false, "ma17r": false, "weakb": false, "close": 58.0, "volK": 11699, "vr5": 1.69, "ma17": 62.64, "ma95": 61.82, "s16": 999.2, "s94": 5812.733135032947}, {"id": "1102", "name": "亞泥", "market": "tse", "kind": "個股", "grade": "B", "score": 12, "breakdown": false, "ma17r": false, "weakb": false, "close": 32.2, "volK": 10335, "vr5": 1.1, "ma17": 35.83, "ma95": 34.9, "s16": 571.0, "s94": 3281.1083313492527, "shares": 3563793103}, {"id": "2206", "name": "三陽工業", "market": "tse", "kind": "個股", "grade": "B", "score": 11, "breakdown": false, "ma17r": false, "weakb": false, "close": 61.4, "volK": 1127, "vr5": 1.46, "ma17": 62.18, "ma95": 62.68, "s16": 993.1999999999999, "s94": 5893.988732837128, "shares": 751333333}, {"id": "2801", "name": "彰銀", "market": "tse", "kind": "個股", "grade": "B", "score": 11, "breakdown": false, "ma17r": false, "weakb": false, "close": 25.1, "volK": 34784, "vr5": 1.23, "ma17": 28.25, "ma95": 26.14, "s16": 449.5, "s94": 2460.806541824341, "shares": 11994482759}, {"id": "2027", "name": "大成鋼", "market": "tse", "kind": "個股", "grade": "B", "score": 11, "breakdown": false, "ma17r": false, "weakb": false, "close": 44.75, "volK": 29824, "vr5": 0.99, "ma17": 47.17, "ma95": 46.79, "s16": 751.75, "s94": 4405.337981443768, "shares": 2348346457}, {"id": "2006", "name": "東和鋼鐵", "market": "tse", "kind": "個股", "grade": "B", "score": 11, "breakdown": false, "ma17r": false, "weakb": false, "close": 79.3, "volK": 1441, "vr5": 0.97, "ma17": 85.12, "ma95": 82.19, "s16": 1357.1, "s94": 7739.8, "shares": 720500000}, {"id": "2010", "name": "春源", "market": "tse", "kind": "個股", "grade": "B", "score": 11, "breakdown": false, "ma17r": false, "weakb": false, "close": 20.5, "volK": 2175, "vr5": 1.36, "ma17": 22.43, "ma95": 22.23, "s16": 358.4, "s94": 2090.5, "shares": 639705882}, {"id": "5904", "name": "寶雅", "market": "otc", "kind": "個股", "grade": "B", "score": 11, "breakdown": false, "ma17r": false, "weakb": false, "close": 67.1, "volK": 6186, "vr5": 1.78, "ma17": 73.37, "ma95": 71.39, "s16": 1174.8000000000002, "s94": 6718.711332702637, "shares": 1066551724}, {"id": "3029", "name": "零壹", "market": "tse", "kind": "個股", "grade": "B", "score": 11, "breakdown": false, "ma17r": false, "weakb": false, "close": 107.0, "volK": 2604, "vr5": 0.41, "ma17": 120.91, "ma95": 113.77, "s16": 1931.0, "s94": 10704.8, "shares": 164810127}, {"id": "00646", "name": "元大S&P500", "market": "tse", "kind": "ETF", "grade": "C", "score": 10, "breakdown": false, "ma17r": false, "weakb": false, "close": 73.45, "volK": 4157, "vr5": 1.24, "ma17": 77.33, "ma95": 77.21, "s16": 1235.95, "s94": 7258.899999999999}, {"id": "1802", "name": "台玻", "market": "tse", "kind": "個股", "grade": "C", "score": 10, "breakdown": false, "ma17r": false, "weakb": false, "close": 58.1, "volK": 186777, "vr5": 1.23, "ma17": 66.8, "ma95": 60.27, "s16": 1073.3, "s94": 5657.85, "shares": 2909299065}, {"id": "6609", "name": "瀧澤科", "market": "otc", "kind": "個股", "grade": "C", "score": 10, "breakdown": false, "ma17r": false, "weakb": false, "close": 38.6, "volK": 1101, "vr5": 0.44, "ma17": 47.63, "ma95": 41.09, "s16": 768.4, "s94": 3862.7000000000007, "shares": 72434211}, {"id": "2034", "name": "允強", "market": "tse", "kind": "個股", "grade": "C", "score": 10, "breakdown": false, "ma17r": false, "weakb": false, "close": 20.1, "volK": 1394, "vr5": 0.7, "ma17": 22.51, "ma95": 21.31, "s16": 359.54999999999995, "s94": 2005.312654440087, "shares": 536153846}, {"id": "4770", "name": "上品", "market": "tse", "kind": "個股", "grade": "C", "score": 10, "breakdown": false, "ma17r": false, "weakb": false, "close": 232.0, "volK": 1201, "vr5": 1.06, "ma17": 276.94, "ma95": 245.27, "s16": 4418.0, "s94": 23081.0, "shares": 80066667}, {"id": "6505", "name": "台塑化", "market": "tse", "kind": "個股", "grade": "C", "score": 9, "breakdown": false, "ma17r": false, "weakb": false, "close": 81.7, "volK": 21389, "vr5": 1.31, "ma17": 90.29, "ma95": 84.64, "s16": 1436.6, "s94": 7981.200000000002, "shares": 9722272727}, {"id": "1101", "name": "台泥", "market": "tse", "kind": "個股", "grade": "C", "score": 9, "breakdown": false, "ma17r": false, "weakb": false, "close": 24.4, "volK": 42107, "vr5": 1.16, "ma17": 26.78, "ma95": 25.16, "s16": 426.95, "s94": 2366.25, "shares": 7519107143}, {"id": "6269", "name": "台郡", "market": "tse", "kind": "個股", "grade": "C", "score": 9, "breakdown": false, "ma17r": false, "weakb": false, "close": 60.9, "volK": 13267, "vr5": 0.68, "ma17": 69.76, "ma95": 66.02, "s16": 1117.0, "s94": 6205.1, "shares": 320458937}, {"id": "1303", "name": "南亞", "market": "tse", "kind": "個股", "grade": "C", "score": 8, "breakdown": false, "ma17r": false, "weakb": false, "close": 226.5, "volK": 128628, "vr5": 1.47, "ma17": 267.35, "ma95": 234.51, "s16": 4249.0, "s94": 22094.699996948242, "shares": 7940000000}, {"id": "1815", "name": "富喬", "market": "otc", "kind": "個股", "grade": "C", "score": 8, "breakdown": false, "ma17r": false, "weakb": false, "close": 102.5, "volK": 76438, "vr5": 0.98, "ma17": 125.26, "ma95": 109.46, "s16": 2003.0, "s94": 10304.154117584229, "shares": 613959839}];
+
+// 個股 / ETF 切換：選股結果與即時監控都只顯示目前類別
+let currentKind = '個股';
+function switchKind(k, reload = true) {
+  currentKind = k;
+  document.querySelectorAll('.kind-btn').forEach(b => b.classList.toggle('active', b.dataset.kind === k));
+  document.querySelectorAll('.stat-bar[data-kind]').forEach(el => el.style.display = el.dataset.kind === k ? '' : 'none');
+  filterTable();
+  if (reload && typeof reloadWatchlist === 'function') reloadWatchlist();
+}
+
+// ════════════════════════════════════════════════════
+//  Tab 切換
+// ════════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name));
+  // 切到監控頁時若尚未啟動，自動開始
+  if (name === 'monitor' && !autoTimer) { startAuto(); }
+}
+
+// ════════════════════════════════════════════════════
+//  選股結果 Table JS
+// ════════════════════════════════════════════════════
+function sortTable(th) {
+  const table = document.getElementById('main-table');
+  const tbody = table.querySelector('tbody');
+  const ths   = Array.from(table.querySelectorAll('thead th'));
+  const col   = ths.indexOf(th);
+  const asc   = th.dataset.asc !== 'true';
+  th.dataset.asc = asc;
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  rows.sort((a, b) => {
+    const av = a.cells[col].innerText.trim();
+    const bv = b.cells[col].innerText.trim();
+    const an = parseFloat(av), bn = parseFloat(bv);
+    if (!isNaN(an) && !isNaN(bn)) return asc ? an - bn : bn - an;
+    return asc ? av.localeCompare(bv, 'zh-TW') : bv.localeCompare(av, 'zh-TW');
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+function filterTable() {
+  const q = document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const sameKind = (tr.dataset.kind || '個股') === currentKind;
+    tr.style.display = sameKind && tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ════════════════════════════════════════════════════
+//  即時監控 JS
+// ════════════════════════════════════════════════════
+const CORS_PROXIES = [
+  url => 'https://corsproxy.io/?' + encodeURIComponent(url),
+  url => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+  url => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(url),
+  url => 'https://cors.eu.org/' + url,
+];
+
+let lastSources = null;
+let lastQuoteErr = '';
+let REFRESH_SEC = 10;
+let autoTimer   = null;
+let sortKey     = 'score';
+let sortAsc     = false;
+let lastData    = {};
+let lastSuccessTime = {};
+let histCache   = {};
+let sharesCache = {};
+
+// 從 SCREEN_DATA 預先填充 sharesCache
+SCREEN_DATA.forEach(s => { if (s.shares) sharesCache[s.id] = s.shares; });
+
+const sharesFailed = new Set();
+const histFailed   = new Set();
+
+// 等級過濾狀態
+let activeGrades = new Set(['A', 'B']);
+
+let watchlist = buildWatchlist();
+
+function buildWatchlist() {
+  return SCREEN_DATA.filter(s => (s.kind || '個股') === currentKind)
+    .filter(s => s.breakdown || s.ma17r || s.weakb || activeGrades.has(s.grade))
+    .map(s => ({ id: s.id, name: s.name, market: s.market,
+                 screenGrade: s.grade, screenScore: s.score,
+                 close: s.close, volK: s.volK, vr5: s.vr5,
+                 ma17: s.ma17, ma95: s.ma95, s16: s.s16, s94: s.s94 }));
+}
+
+function reloadWatchlist() {
+  watchlist = buildWatchlist();
+  lastData  = {};
+  lastSuccessTime = {};
+  renderMon();
+  refreshAll();
+  toast('已重新載入 ' + watchlist.length + ' 檔' + (currentKind === 'ETF' ? ' ETF' : '個股'));
+}
+
+function toggleGrade(btn) {
+  const g = btn.dataset.g;
+  if (activeGrades.has(g)) { activeGrades.delete(g); btn.classList.remove('on'); }
+  else { activeGrades.add(g); btn.classList.add('on'); }
+}
+
+function normalizeMarket(m) {
+  if (!m) return 'tse';
+  const s = String(m).toLowerCase();
+  if (s === 'otc' || s === 'tse') return s;
+  if (/otc|tpex|上櫃|櫃買/.test(m)) return 'otc';
+  return 'tse';
+}
+
+// ── 先取得 TWSE MIS session cookie，再呼叫報價 API ──
+let _misCookieReady = false;
+async function ensureMisCookie() {
+  if (_misCookieReady) return;
+  try {
+    await fetch('https://mis.twse.com.tw/stock/index.jsp', {
+      credentials: 'include', mode: 'no-cors'
+    });
+    _misCookieReady = true;
+  } catch(e) {}
+}
+
+// ── fetch with 5s timeout，先直接打，失敗才試 CORS proxy ──
+async function fetchJsonWithProxy(url) {
+  async function ft(u, ms=6000, opts={}) {
+    const ctrl = new AbortController();
+    const tid  = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(u, { signal: ctrl.signal, ...opts });
+      clearTimeout(tid);
+      if (r.ok) return await r.json();
+      return null;
+    } catch(e) { clearTimeout(tid); return null; }
+  }
+  // 先帶 cookie 直接試
+  await ensureMisCookie();
+  const direct = await ft(url, 6000, { credentials: 'include' });
+  if (direct) return direct;
+  // 再試不帶 cookie
+  const direct2 = await ft(url);
+  if (direct2) return direct2;
+  // 最後試 CORS proxy
+  for (const px of CORS_PROXIES) {
+    const res = await ft(px(url));
+    if (res) return res;
+  }
+  throw new Error('所有來源都失敗');
+}
+
+
+async function fetchMisBatch(stocks) {
+  if (!stocks || stocks.length === 0) return {};
+
+  const result = {};
+  const CHUNK = 50;
+
+  for (let i = 0; i < stocks.length; i += CHUNK) {
+    const batch = stocks.slice(i, i + CHUNK);
+    const specs = batch.map(s =>
+      s.id + ':' + normalizeMarket(s.market)
+    ).join(',');
+
+    try {
+      const url = 'http:' + '//127.0.0.1:8765/api/quotes?stocks='
+                + encodeURIComponent(specs);
+
+      const response = await fetch(url, {
+        cache: 'no-store'
+      });
+
+      if (!response.ok) {
+        throw new Error('本機報價服務 HTTP ' + response.status);
+      }
+
+      const data = await response.json();
+
+      if (!data.ok) {
+        throw new Error(data.error || '本機報價失敗');
+      }
+
+      (data.msgArray || []).forEach(q => {
+        if (q && q.c) result[q.c] = q;
+      });
+      lastSources = data.sources || lastSources;
+      lastQuoteErr = '';
+
+    } catch (e) {
+      console.warn('本機報價失敗：', e.message);
+      lastQuoteErr = location.protocol === 'https:'
+        ? '公開網頁沒有即時報價，顯示選股日收盤；即時報價請開本機 127.0.0.1:8765'
+        : '⚠️ 本機報價服務未回應，顯示選股日收盤';
+    }
+  }
+
+  return result;
+}
+
+async function fetchFinMindHist(id) {
+  try {
+    const url = 'http:' + '//127.0.0.1:8765/api/history?id='
+              + encodeURIComponent(id);
+
+    const response = await fetch(url, {
+      cache: 'no-store'
+    });
+
+    if (!response.ok) return null;
+
+    const data = await response.json();
+
+    if (!data.ok) return null;
+
+    return {
+      avgVol20: data.avgVol20
+    };
+
+  } catch (e) {
+    return null;
+  }
+}
+
+async function fetchOne(id, preQ) {
+  const s = watchlist.find(x => x.id === id);
+  if (!s) return;
+  try {
+    let q = preQ || null;
+    if (!q) throw new Error('即時報價暫不可用');
+
+    // q.z = 成交價（盤中），可能為 "-" 表示尚未成交；q.pz = 昨收
+    const price = parseFloat(q.z) > 0 ? parseFloat(q.z)
+                : parseFloat(q.pz) > 0 ? parseFloat(q.pz) : 0;
+    // 若取不到有效價格（0 或負值），保留舊資料而非顯示錯誤數字
+    if (price <= 0) throw new Error('尚無成交價，保留舊資料');
+
+    const prev  = parseFloat(q.y) || parseFloat(q.pz) || price;
+    const high  = parseFloat(q.h) > 0 ? parseFloat(q.h) : price;
+    const low   = parseFloat(q.l) > 0 ? parseFloat(q.l) : price;
+    const vol   = parseInt(q.v)   || 0;
+    const chgPct = prev > 0 ? ((price - prev) / prev) * 100 : 0;
+    const vwap   = (high + low + price) / 3;
+    const vwapGap   = vwap > 0 ? ((price - vwap) / vwap) * 100 : 0;
+    const dayLowGap = low > 0 ? ((price - low) / low) * 100 : 0;
+
+    // 量比
+    let vr = null;
+    const today = new Date().toISOString().slice(0, 10);
+    let hist = histCache[id];
+    if (!hist) {
+      try { const c = localStorage.getItem('hist_' + id + '_' + today); if (c) hist = JSON.parse(c); } catch(e) {}
+    }
+    if (!hist && !histFailed.has(id)) {
+      hist = await fetchFinMindHist(id);
+      if (hist) {
+        histCache[id] = hist;
+        try { localStorage.setItem('hist_' + id + '_' + today, JSON.stringify(hist)); } catch(e) {}
+      } else { histFailed.add(id); }
+    }
+    if (hist && hist.avgVol20 > 0) vr = vol / hist.avgVol20;
+
+    // 換手率
+    let turnover = null;
+    const shares = sharesCache[id];
+    if (shares && shares > 0 && vol > 0) turnover = (vol * 1000 / shares) * 100;
+
+    const { score, grade, signals } = scoreIntraday(chgPct, vr, vwapGap, dayLowGap);
+    const ma17Now = s.s16 != null ? (s.s16 + price) / 17 : s.ma17;
+    const ma95Now = s.s94 != null ? (s.s94 + price) / 95 : s.ma95;
+    const ma17Gap = ma17Now > 0 ? (price / ma17Now - 1) * 100 : null;
+    const ma95Gap = ma95Now > 0 ? (price / ma95Now - 1) * 100 : null;
+    lastData[id] = { price, chgPct, volK: vol, vr, turnover, vwapGap, dayLowGap, ma17Gap, ma95Gap, score, grade, signals, _stale: !!q._stale, _errMsg: q._stale ? '報價暫未更新' : '' };
+    lastSuccessTime[id] = Date.now();
+    if (q.n) s.name = q.n;
+  } catch(e) {
+    if (lastData[id] && lastData[id].price != null) {
+      lastData[id] = { ...lastData[id], _stale: true, _errMsg: e.message };
+    } else if (s.close > 0) {
+      // 沒有即時報價時，顯示報表內的選股日資料並明確標示，不留空白
+      lastData[id] = { price: s.close, volK: s.volK != null ? s.volK : null, vr: s.vr5 != null ? s.vr5 : null,
+                       ma17Gap: s.ma17 > 0 ? (s.close / s.ma17 - 1) * 100 : null,
+                       ma95Gap: s.ma95 > 0 ? (s.close / s.ma95 - 1) * 100 : null,
+                       signals: '選股日收盤（非即時）', _stale: true, _errMsg: '選股日收盤（非即時）' };
+    } else {
+      lastData[id] = { _stale: true, _errMsg: e.message };
+    }
+  }
+}
+
+// 距均線 ±%：站上（正）紅、跌破（負）綠，離越遠顏色越深
+function maGapCell(v) {
+  if (v == null || !isFinite(v)) return '<td>—</td>';
+  const a = Math.abs(v);
+  const color = v >= 0 ? (a >= 5 ? '#ff4d4f' : '#f0883e') : (a >= 5 ? '#3fb950' : '#7ee787');
+  const weight = a >= 5 ? 'bold' : 'normal';
+  return '<td style="color:' + color + ';font-weight:' + weight + '">' + (v >= 0 ? '+' : '') + v.toFixed(2) + '%</td>';
+}
+
+function scoreIntraday(chgPct, vr, vwapGap, dayLowGap) {
+  let score = 0; const signals = [];
+  if (chgPct <= -2 && chgPct >= -7) { score += 3; signals.push('跌2-7%'); }
+  else if (chgPct < -7) { score += 1; signals.push('⚠️跌深'); }
+  else if (chgPct <= -1) { score += 1; }
+  if (vr != null) {
+    if (vr >= 2) { score += 3; signals.push('爆量' + vr.toFixed(1) + 'x'); }
+    else if (vr >= 1.5) { score += 2; signals.push('放量' + vr.toFixed(1) + 'x'); }
+    else if (vr >= 1)  { score += 1; }
+  }
+  if (vwapGap <= 0)  { score += 2; signals.push('跌破VWAP'); } else { score -= 1; }
+  if (dayLowGap <= 0.5) { score += 2; signals.push('貼近日低'); }
+  else if (dayLowGap <= 1.5) { score += 1; }
+  let grade = '—';
+  if (score >= 8) grade = 'A'; else if (score >= 5) grade = 'B'; else if (score >= 3) grade = 'C';
+  return { score, grade, signals: signals.join('、') };
+}
+
+function renderMon() {
+  const tb = document.getElementById('mon-tbody');
+  if (watchlist.length === 0) {
+    tb.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:40px;color:#8b949e">' +
+      '目前載入的等級沒有個股（今日入選 ' + SCREEN_DATA.length + ' 檔）。可在上方加選 C／觀察後按「重新載入」，或到「選股結果」查看。</td></tr>';
+    ['stCount','stA','stB','stUp','stDown'].forEach(k => document.getElementById(k).textContent = 0);
+    return;
+  }
+  const rows = watchlist.map(s => ({ ...s, ...(lastData[s.id] || {}) }));
+  rows.sort((a, b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    if (va == null) va = sortAsc ? Infinity : -Infinity;
+    if (vb == null) vb = sortAsc ? Infinity : -Infinity;
+    if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortAsc ? va - vb : vb - va;
+  });
+  tb.innerHTML = rows.map(r => {
+    const price   = r.price    != null ? r.price.toFixed(2)    : '—';
+    const chgPct  = r.chgPct   != null ? (r.chgPct >= 0 ? '+' : '') + r.chgPct.toFixed(2) + '%' : '—';
+    const chgCls  = r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'down' : 'flat';
+    const volK    = r.volK     != null ? r.volK.toLocaleString() : '—';
+    const vr      = r.vr       != null ? r.vr.toFixed(2)        : '—';
+    const vwapGap = r.vwapGap  != null ? (r.vwapGap >= 0 ? '+' : '') + r.vwapGap.toFixed(2) + '%' : '—';
+    const dhGap   = r.dayLowGap != null ? '+' + r.dayLowGap.toFixed(2) + '%' : '—';
+    const scoreTxt = r.score != null ? r.score : '—';
+    let   toHtml  = '—';
+    if (r.turnover != null) {
+      const t = r.turnover;
+      const style = t >= 10 ? 'color:#f85149;font-weight:bold' : t >= 5 ? 'color:#d29922' : 'color:#e6edf3';
+      toHtml = '<span style="' + style + '">' + t.toFixed(2) + '%</span>';
+    }
+    let gradeHtml = '—';
+    if (r.grade === 'A') gradeHtml = '<span class="score-a">A</span>';
+    else if (r.grade === 'B') gradeHtml = '<span class="score-b">B</span>';
+    else if (r.grade === 'C') gradeHtml = '<span class="score-c">C</span>';
+
+    let sgHtml = '—';
+    if (r.screenGrade === 'A') sgHtml = '<span class="score-a">A</span>';
+    else if (r.screenGrade === 'B') sgHtml = '<span class="score-b">B</span>';
+    else if (r.screenGrade === 'C') sgHtml = '<span class="score-c">C</span>';
+    else if (r.screenGrade) sgHtml = '<span class="score-c">' + r.screenGrade + '</span>';
+
+    const mkt = normalizeMarket(r.market);
+    const mktTag = '<span class="badge tag-' + mkt + '">' + (mkt === 'otc' ? '上櫃' : '上市') + '</span>';
+
+    const lastOk = lastSuccessTime[r.id];
+    let freshHtml = ''; let rowStyle = '';
+    if (lastOk) {
+      const ageSec = Math.floor((Date.now() - lastOk) / 1000);
+      if (r._stale) {
+        const ageStr = ageSec < 60 ? ageSec + 's前' : Math.floor(ageSec/60) + 'm前';
+        freshHtml = '<span title="最後成功：' + new Date(lastOk).toLocaleTimeString('zh-TW') + '\n錯誤：' + (r._errMsg||'') + '" style="color:#d29922;font-size:10px;margin-left:4px">⚠️' + ageStr + '</span>';
+        rowStyle = 'opacity:0.75';
+      } else {
+        freshHtml = '<span style="color:#3fb950;font-size:10px;margin-left:3px">' + new Date(lastOk).toLocaleTimeString('zh-TW') + '</span>';
+      }
+    } else if (r._stale) {
+      freshHtml = '<span style="color:#f85149;font-size:11px">❌' + (r._errMsg||'無資料') + '</span>';
+    }
+    const signalTxt = (!r._stale && r.signals) ? r.signals : (r._stale && r.price != null ? (r.signals || '—') : '—');
+
+    return '<tr style="' + rowStyle + '">' +
+      '<td class="lft">' + r.id + '</td>' +
+      '<td class="name-cell" onclick="openChart(' + r.id + ')">' + r.name + freshHtml + '</td>' +
+      '<td>' + sgHtml + '</td>' +
+      '<td>' + (r.screenScore || '—') + '</td>' +
+      '<td>' + mktTag + '</td>' +
+      '<td class="' + chgCls + '">' + price + '</td>' +
+      '<td class="' + chgCls + '">' + chgPct + '</td>' +
+      '<td>' + volK + '</td>' +
+      '<td>' + toHtml + '</td>' +
+      maGapCell(r.ma17Gap) +
+      maGapCell(r.ma95Gap) +
+      '<td><strong>' + scoreTxt + '</strong></td>' +
+      '<td>' + gradeHtml + '</td>' +
+      '<td class="small">' + signalTxt + '</td>' +
+      '</tr>';
+  }).join('');
+
+  document.getElementById('stCount').textContent = rows.length;
+  document.getElementById('stA').textContent  = rows.filter(r => r.grade === 'A').length;
+  document.getElementById('stB').textContent  = rows.filter(r => r.grade === 'B').length;
+  document.getElementById('stUp').textContent = rows.filter(r => r.chgPct > 0).length;
+  document.getElementById('stDown').textContent = rows.filter(r => r.chgPct < 0).length;
+}
+
+document.querySelectorAll('.mon-tbl th[data-k]').forEach(th => {
+  th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    if (sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = false; }
+    renderMon();
+  });
+});
+
+function openChart(id) { window.open('https://www.wantgoo.com/stock/' + id + '/technical-chart', '_blank'); }
+
+async function refreshAll() {
+  if (watchlist.length === 0) { renderMon(); return; }
+  const quotes = await fetchMisBatch(watchlist);
+  const BATCH = 20;
+  for (let i = 0; i < watchlist.length; i += BATCH) {
+    const sl = watchlist.slice(i, i + BATCH);
+    await Promise.all(sl.map(s => fetchOne(s.id, quotes[s.id])));
+    // 只在最後一批完成後才重新排序+渲染，避免中途資料不全造成畫面跳動
+    if (i + BATCH >= watchlist.length) renderMon();
+  }
+  const src = lastSources || {};
+  const names = [src.mis ? 'MIS ' + src.mis : '', src.yahoo ? 'Yahoo ' + src.yahoo : '', src.cache ? '暫存 ' + src.cache : ''].filter(Boolean).join('、');
+  document.getElementById('lastUpdate').textContent = lastQuoteErr ||
+    ('報價 ' + new Date().toLocaleTimeString('zh-TW') + (names ? '（' + names + ' 檔）' : ''));
+}
+
+function startAuto() {
+  if (autoTimer) return;
+  refreshAll();
+  autoTimer = setInterval(refreshAll, REFRESH_SEC * 1000);
+  document.getElementById('autoBtn').textContent = '⏸ 停止自動更新';
+}
+function toggleAuto() {
+  if (autoTimer) {
+    clearInterval(autoTimer); autoTimer = null;
+    document.getElementById('autoBtn').textContent = '▶️ 啟動自動更新';
+  } else { startAuto(); }
+}
+function changeRefreshSec(sec) {
+  REFRESH_SEC = sec;
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(refreshAll, REFRESH_SEC * 1000); }
+}
+
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.toggle('err', !!isErr); t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── 頁面載入：預設開即時監控 Tab
+// 開啟報告就進「即時監控」並自動更新（switchTab 內已處理）
+switchKind('個股', false);
+switchTab('monitor');
+</script>
+</body>
+</html>
