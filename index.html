@@ -66,6 +66,14 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 .row .tags .pill{font-size:11px;padding:1px 7px;font-weight:500}
 .row svg{flex:none}
 .row .side{text-align:right;flex:none;min-width:34px}
+.row .side:empty{min-width:0}
+.px{text-align:right;flex:none;min-width:58px;line-height:1.25}
+.px b{display:block;font-size:15px;font-weight:700}
+.px span{font-size:12px;font-weight:600;color:var(--muted)}
+.px .u{color:var(--up)}.px .dn{color:var(--down)}
+.px span.u.lim,.px span.dn.lim{color:#fff;padding:0 4px;border-radius:4px}
+.px span.u.lim{background:var(--up)}.px span.dn.lim{background:var(--down)}
+@media (max-width:380px){.row{gap:8px}.row svg{width:56px}}
 .grade{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-weight:700;font-size:13px}
 .grade.A{background:var(--upbg);color:var(--up)}.grade.B{background:var(--warnbg);color:var(--warn)}
 .short-list .grade.A{background:var(--downbg);color:var(--down)}
@@ -149,6 +157,34 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chart=c=>`https://www.wantgoo.com/stock/${encodeURIComponent(c)}/technical-chart`;
 const short=t=>t.replace("台股","");
+// ── 盤中即時價：Mac 每分鐘推到 live 分支，這裡經 GitHub API 讀（60 秒快取，每小時 60 次上限）──
+const LIVE_URL="https://api.github.com/repos/opl2kiss-hash/stock-hub/contents/quotes.json?ref=live";
+let LIVE=null, useLive=true, liveTimer=null;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const liveOn=()=>LIVE&&LIVE.day===today();
+function inSession(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return d.getDay()>=1&&d.getDay()<=5&&m>=539&&m<=817}
+async function fetchLive(){
+  try{
+    const r=await fetch(LIVE_URL,{headers:{Accept:"application/vnd.github.raw"},cache:"no-cache"});
+    if(!r.ok) throw r.status;
+    const d=await r.json();
+    if(!LIVE||d.ts!==LIVE.ts){LIVE=d;if(H)rerender()}
+  }catch(e){}
+  liveBadge();
+}
+function liveBadge(){
+  if(!H) return;
+  const on=liveOn(), sess=inSession();
+  $("#sub").innerHTML=`資料日 ${H.day}　`+(on?`<span style="color:${sess?"var(--up)":"var(--muted)"}">● ${sess?"即時":"今日收盤"} ${esc(LIVE.ts.slice(11,16))}</span>`:`更新於 ${H.built}`);
+}
+function rerender(){const y=window.scrollY;renderHome();renderSide("long");renderSide("short");if(view==="search")renderSearch();window.scrollTo(0,y);liveBadge()}
+function liveLoop(){
+  clearTimeout(liveTimer);
+  if(document.visibilityState!=="visible") return;
+  fetchLive();
+  if(inSession()) liveTimer=setTimeout(liveLoop,75000);
+}
+
 let H=null, view="home", state={home:"list",long:null,short:null,kind:"all",day:{}};
 const HOME={list:0,long:0,short:0,conflict:0};
 const HOME_T={list:"各選股",long:"多方共振",short:"空方共振",conflict:"多空打架"};
@@ -194,7 +230,16 @@ function row(p,right,extraTags=""){
   const tags=[p.k==="ETF"?'<span class="pill accent">ETF</span>':"",p.t?`<span class="pill">${esc(p.t)}</span>`:"",extraTags].join("");
   return `<a class="row" href="${chart(p.c)}" target="_blank" rel="noopener">
     <div class="id"><div class="nm">${esc(p.n||p.c)}<span class="cd num">${esc(p.c)}</span></div>${tags.trim()?`<div class="tags">${tags}</div>`:""}</div>
-    ${spark(p.c)}<div class="side">${right||""}</div></a>`;
+    ${spark(p.c)}${price(p)}<div class="side">${right||""}</div></a>`;
+}
+// 收盤價＋漲跌幅（台股慣例：紅漲綠跌；漲跌停 ≥9.5% 反白）
+function price(p){
+  const lq=useLive&&liveOn()?LIVE.q[p.c]:null;
+  if(lq) p={...p,p:lq[0],d:lq[1]};
+  if(p.p==null) return "";
+  const v=p.p, txt=v>=1000?v.toFixed(0):v>=100?v.toFixed(1).replace(/\.0$/,""):v.toFixed(2).replace(/\.?0+$/,"");
+  const d=p.d, cls=d==null||d===0?"":d>0?"u":"dn", lim=d!=null&&Math.abs(d)>=9.5?" lim":"";
+  return `<div class="px num"><b>${txt}</b><span class="${cls}${lim}">${d==null?"—":(d>0?"+":"")+d.toFixed(2)+"%"}</span></div>`;
 }
 function gradeBox(p){
   if(p.g) return `<span class="grade ${esc(p.g)}">${esc(p.g)}</span>${p.s!=null?`<div class="score num">${p.s}分</div>`:""}`;
@@ -262,12 +307,14 @@ function renderSide(side){
   const prev=days[days.indexOf(day)+1], prevSet=new Set((cur.days[prev]||[]).map(p=>p.c));
   const rep=cur.reports&&(cur.reports[day]||cur.reports[cur.latest]);
   const limit=state.limit===cur.key+day?picks.length:80;
+  useLive=day===days[0];  // 只有最新名單換成即時價；看舊日期時顯示當天收盤
   $("#v-"+side).innerHTML=`<div class="pagehead"><h2>${esc(cur.title)}</h2>${rep?`<a href="${rep}" target="_blank">完整報告 ›</a>`:""}</div>
     <div class="toolbar"><select id="day-${side}" aria-label="日期">${days.map(d=>`<option ${d===day?"selected":""}>${d}</option>`).join("")||"<option>無資料</option>"}</select>
     <div class="kinds">${[["all","全部"],["stock","個股"],["etf","ETF"]].map(([k,t])=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`).join("")}</div></div>
     <div class="card ${side==="short"?"short-list":""}"><div class="desc">${esc(cur.desc||"")}　${all} 檔${prev?`　<span class="pill ${side==="short"?"down":"up"}">新</span> = 前一日沒有`:""}</div>
     ${picks.length?picks.slice(0,limit).map(p=>row(p,gradeBox(p),prev&&!prevSet.has(p.c)?`<span class="pill ${side==="short"?"down":"up"}">新</span>`:"")).join(""):`<div class="empty">這天沒有符合的${state.kind==="etf"?" ETF":state.kind==="stock"?"個股":""}</div>`}
     ${picks.length>limit?`<button class="more" data-more="${cur.key+day}">顯示全部 ${picks.length} 檔</button>`:""}</div>`;
+  useLive=true;
 }
 
 // ── 查股：近 15 個交易日在哪些名單出現 ──
@@ -348,15 +395,16 @@ async function load(){
   }catch(e){
     $("#v-home").innerHTML=`<div class="card"><div class="empty">讀取資料失敗，請確認網路後重新整理</div></div>`;$("#sub").textContent="離線";return;
   }
-  $("#sub").textContent=`資料日 ${H.day}　更新於 ${H.built}`;
+  liveBadge();
   let v="home";
   try{v=localStorage.getItem("hub.view")||"home";Object.assign(state,JSON.parse(localStorage.getItem("hub.state")||"{}"))}catch(e){}
   v=route()||v;
   renderHome();renderSide("long");renderSide("short");renderReports();
   show(v);
+  liveLoop();
 }
 load();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&H){fetch("data/hub.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.built!==H.built)load()}).catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(H)liveLoop();if(document.visibilityState==="visible"&&H){fetch("data/hub.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.built!==H.built)load()}).catch(()=>{})}});
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
