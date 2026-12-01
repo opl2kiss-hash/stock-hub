@@ -73,11 +73,19 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 .cnt{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;font-weight:700;font-size:13px;background:var(--upbg);color:var(--up)}
 .cnt.down{background:var(--downbg);color:var(--down)}
 .empty{padding:18px 14px;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
-.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
-.seg::-webkit-scrollbar{display:none}
-.seg button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;cursor:pointer}
-.seg button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
-.seg button .c{font-weight:400;opacity:.7;margin-left:4px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:0 12px;border-bottom:1px solid var(--line)}
+.tabs:empty{display:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:8px 8px 9px;cursor:pointer;position:relative;white-space:nowrap}
+.tabs button.on{color:var(--text)}
+.tabs button.on::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)}
+.tabs.long button.on::after{background:var(--up)}.tabs.short button.on::after{background:var(--down)}
+.tabs button .c{font-weight:500;font-size:11px;margin-left:3px;padding:0 5px;border-radius:99px;background:var(--card2);color:var(--muted)}
+.tabs button.on .c{background:var(--accentbg);color:var(--accent)}
+.tabs.long button.on .c{background:var(--upbg);color:var(--up)}.tabs.short button.on .c{background:var(--downbg);color:var(--down)}
+.pagehead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 10px}
+.pagehead h2{font-size:18px;font-weight:700}
+.pagehead a{font-size:13px;color:var(--accent);text-decoration:none;white-space:nowrap}
 .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .toolbar select,.search input{font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
 .toolbar .kinds{display:flex;background:var(--card2);border-radius:10px;padding:2px;margin-left:auto}
@@ -109,6 +117,7 @@ nav button.on{color:var(--accent)}
 <header>
   <h1 id="title">選股中心</h1>
   <div class="sub num" id="sub">載入中…</div>
+  <div class="tabs" id="subtabs" role="tablist"></div>
 </header>
 <main>
   <section class="view on" id="v-home"><div class="loading">載入中…</div></section>
@@ -134,7 +143,20 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const chart=c=>`https://www.wantgoo.com/stock/${encodeURIComponent(c)}/technical-chart`;
 const short=t=>t.replace("台股","");
-let H=null, S={}, state={long:null,short:null,kind:"all",day:{}};
+let H=null, view="home", state={home:"list",long:null,short:null,kind:"all",day:{}};
+const HOME={list:0,long:0,short:0,conflict:0};
+const HOME_T={list:"各選股",long:"多方共振",short:"空方共振",conflict:"多空打架"};
+
+// 置頂分頁列：總覽＝各選股／共振；多方、空方＝每支選股一頁
+function renderTabs(){
+  const bar=$("#subtabs"); bar.className="tabs "+(view==="long"||view==="short"?view:"");
+  let items=[];
+  if(view==="home") items=Object.keys(HOME_T).filter(k=>k==="list"||HOME[k]).map(k=>[k,HOME_T[k],k==="list"?null:HOME[k],state.home]);
+  else if(view==="long"||view==="short") items=lists().filter(s=>s.side===view).map(s=>[s.key,short(s.title),s.latest&&s.days[s.latest]?s.days[s.latest].length:0,state[view]]);
+  bar.innerHTML=items.map(([k,t,c,on])=>`<button role="tab" data-tab="${k}" class="${k===on?"on":""}">${esc(t)}${c!=null?`<span class="c num">${c}</span>`:""}</button>`).join("");
+  const b=bar.querySelector(".on"); if(b) b.scrollIntoView({block:"nearest",inline:"center"});
+}
+function setHash(){const k=view==="home"?state.home:view==="long"||view==="short"?state[view]:"";history.replaceState(null,"","#"+view+(k?"/"+k:""))}
 
 // ── 虛擬分類：籌碼拆成大戶增（多方）／散戶增（空方），週報拆週觀察／週避開 ──
 function lists(){
@@ -190,8 +212,12 @@ function renderHome(){
   const longs=rank(agg.long), shorts=rank(agg.short);
   const conflict=[...agg.long.values()].filter(x=>agg.short.has(x.p.c));
 
+  HOME.long=longs.length;HOME.short=shorts.length;HOME.conflict=conflict.length;
+  const sub=state.home in HOME&&(state.home==="list"||HOME[state.home])?state.home:"list";
+  state.home=sub;
   const r=H.regime, weak=(H.screeners.find(s=>s.key==="ma_strong")||{}).weak;
-  let html=`<div class="card"><div class="regime">
+  let html="";
+  if(sub==="list") html=`<div class="card"><div class="regime">
     ${r?`<span class="pill ${/空/.test(r.regime)?"down":/多/.test(r.regime)?"up":""}">週報盤勢：${esc(r.regime)}（${r.score}）</span>`:""}
     ${weak!=null?`<span class="pill ${weak?"down":"up"}">大盤 ${weak?"弱勢":"強勢"}（均線強勢股）</span>`:""}
     ${r?`<span class="pill num">加權 ${r.index.toLocaleString()}（${r.day.slice(5)}）</span>`:""}
@@ -207,11 +233,11 @@ function renderHome(){
   const block=(title,hint,items,cls)=>`<div class="card ${cls||""}"><h2>${title}<small>${items.length} 檔</small></h2><div class="hint">${hint}</div>
     ${items.length?items.slice(0,30).map(x=>row(x.p,`<span class="cnt ${cls==="short-list"?"down":""}">${x.src.length}</span>`,
       x.src.map(s=>`<span class="pill ${s.side==="short"?"down":"up"}">${esc(short(s.title))}</span>`).join(""))).join(""):`<div class="empty">今天沒有</div>`}</div>`;
-  html+=block("多方共振","同時出現在 2 支以上多方選股（各選股最新名單）",longs,"");
-  html+=block("空方共振","同時出現在 2 支以上空方選股",shorts,"short-list");
-  if(conflict.length) html+=`<div class="card"><h2>多空打架<small>${conflict.length} 檔</small></h2><div class="hint">同一檔同時在多方與空方名單，訊號互相矛盾，留意</div>
+  if(sub==="long") html=block("多方共振","同時出現在 2 支以上多方選股（各選股最新名單）",longs,"");
+  if(sub==="short") html=block("空方共振","同時出現在 2 支以上空方選股",shorts,"short-list");
+  if(sub==="conflict") html=`<div class="card"><h2>多空打架<small>${conflict.length} 檔</small></h2><div class="hint">同一檔同時在多方與空方名單，訊號互相矛盾，留意</div>
     ${conflict.map(x=>row(x.p,"",[...x.src,...agg.short.get(x.p.c).src].map(s=>`<span class="pill ${s.side==="short"?"down":"up"}">${esc(short(s.title))}</span>`).join(""))).join("")}</div>`;
-  html+=`<div class="legend"><span><b style="background:var(--price)"></b>股價</span><span><b style="background:var(--ma17)"></b>MA17</span><span><b style="background:var(--ma95)"></b>MA95</span><span>近 60 日</span></div>`;
+  if(sub!=="list") html+=`<div class="legend"><span><b style="background:var(--price)"></b>股價</span><span><b style="background:var(--ma17)"></b>MA17</span><span><b style="background:var(--ma95)"></b>MA95</span><span>近 60 日</span></div>`;
   $("#v-home").innerHTML=html;
 }
 
@@ -229,10 +255,10 @@ function renderSide(side){
   const prev=days[days.indexOf(day)+1], prevSet=new Set((cur.days[prev]||[]).map(p=>p.c));
   const rep=cur.reports&&(cur.reports[day]||cur.reports[cur.latest]);
   const limit=state.limit===cur.key+day?picks.length:80;
-  $("#v-"+side).innerHTML=`<div class="seg">${L.map(s=>`<button data-s="${s.key}" class="${s.key===cur.key?"on":""}">${esc(short(s.title))}<span class="c num">${s.latest&&s.days[s.latest]?s.days[s.latest].length:0}</span></button>`).join("")}</div>
+  $("#v-"+side).innerHTML=`<div class="pagehead"><h2>${esc(cur.title)}</h2>${rep?`<a href="${rep}" target="_blank">完整報告 ›</a>`:""}</div>
     <div class="toolbar"><select id="day-${side}" aria-label="日期">${days.map(d=>`<option ${d===day?"selected":""}>${d}</option>`).join("")||"<option>無資料</option>"}</select>
     <div class="kinds">${[["all","全部"],["stock","個股"],["etf","ETF"]].map(([k,t])=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`).join("")}</div></div>
-    <div class="card ${side==="short"?"short-list":""}"><div class="desc">${esc(cur.desc||"")}　${all} 檔${prev?`　<span class="pill ${side==="short"?"down":"up"}">新</span> = 前一日沒有`:""}${rep?`　<a href="${rep}" target="_blank" style="color:var(--accent)">完整報告 ›</a>`:""}</div>
+    <div class="card ${side==="short"?"short-list":""}"><div class="desc">${esc(cur.desc||"")}　${all} 檔${prev?`　<span class="pill ${side==="short"?"down":"up"}">新</span> = 前一日沒有`:""}</div>
     ${picks.length?picks.slice(0,limit).map(p=>row(p,gradeBox(p),prev&&!prevSet.has(p.c)?`<span class="pill ${side==="short"?"down":"up"}">新</span>`:"")).join(""):`<div class="empty">這天沒有符合的${state.kind==="etf"?" ETF":state.kind==="stock"?"個股":""}</div>`}
     ${picks.length>limit?`<button class="more" data-more="${cur.key+day}">顯示全部 ${picks.length} 檔</button>`:""}</div>`;
 }
@@ -263,18 +289,22 @@ function renderReports(){
 }
 
 function show(v){
+  view=v;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   const t={home:"選股中心",long:"多方名單",short:"空方名單",search:"查股",reports:"原始報告"}[v];
   $("#title").textContent=t; window.scrollTo(0,0);
-  try{localStorage.setItem("hub.view",v)}catch(e){}
+  try{localStorage.setItem("hub.view",v);localStorage.setItem("hub.state",JSON.stringify({home:state.home,long:state.long,short:state.short}))}catch(e){}
   if(v==="search") renderSearch();
+  renderTabs(); setHash();
 }
 
 document.addEventListener("click",e=>{
   const nb=e.target.closest("nav button"); if(nb){show(nb.dataset.v);return}
+  const tb=e.target.closest("#subtabs button"); if(tb){
+    if(view==="home"){state.home=tb.dataset.tab;renderHome()}else{state[view]=tb.dataset.tab;renderSide(view)}
+    show(view);return}
   const st=e.target.closest(".stat"); if(st){e.preventDefault();const g=st.dataset.go;if(g!=="reports"){state[g]=st.dataset.k;renderSide(g)}show(g);return}
-  const sb=e.target.closest(".seg button"); if(sb){const side=sb.closest(".view").id.slice(2);state[side]=sb.dataset.s;renderSide(side);return}
   const kb=e.target.closest(".kinds button"); if(kb){state.kind=kb.dataset.kind;renderSide("long");renderSide("short");return}
   const mb=e.target.closest(".more"); if(mb){state.limit=mb.dataset.more;const side=mb.closest(".view").id.slice(2);renderSide(side)}
 });
@@ -282,6 +312,12 @@ document.addEventListener("change",e=>{
   if(e.target.id&&e.target.id.startsWith("day-")){const side=e.target.id.slice(4);state.day[state[side]]=e.target.value;renderSide(side)}
 });
 $("#q").addEventListener("input",renderSearch);
+function route(){
+  const m=/^#(home|long|short|search|reports)(?:\/(\w+))?/.exec(location.hash); if(!m) return null;
+  if(m[2]){if(m[1]==="home")state.home=m[2];else state[m[1]]=m[2]}
+  return m[1];
+}
+window.addEventListener("hashchange",()=>{if(!H)return;const v=route();if(v){renderHome();renderSide("long");renderSide("short");show(v)}});
 
 async function load(){
   try{
@@ -291,8 +327,10 @@ async function load(){
     $("#v-home").innerHTML=`<div class="card"><div class="empty">讀取資料失敗，請確認網路後重新整理</div></div>`;$("#sub").textContent="離線";return;
   }
   $("#sub").textContent=`資料日 ${H.day}　更新於 ${H.built}`;
+  let v="home";
+  try{v=localStorage.getItem("hub.view")||"home";Object.assign(state,JSON.parse(localStorage.getItem("hub.state")||"{}"))}catch(e){}
+  v=route()||v;
   renderHome();renderSide("long");renderSide("short");renderReports();
-  let v="home";try{v=localStorage.getItem("hub.view")||"home"}catch(e){}
   show(v);
 }
 load();
