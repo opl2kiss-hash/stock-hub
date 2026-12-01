@@ -106,6 +106,10 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--tab);back
 nav button{flex:1;border:0;background:none;font:inherit;font-size:11px;color:var(--muted);padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--accent)}
+#v-after{margin:0 -16px}
+#v-after iframe{display:block;width:100%;border:0;min-height:calc(100vh - 160px);background:var(--bg)}
+#v-after .bar{display:flex;justify-content:flex-end;padding:0 16px 8px}
+#v-after .bar a{font-size:13px;color:var(--accent);text-decoration:none}
 .legend{display:flex;gap:10px;font-size:11px;color:var(--muted);padding:0 14px 10px}
 .legend b{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:3px}
 .foot{font-size:11px;color:var(--muted);text-align:center;padding:6px 0 20px}
@@ -123,6 +127,7 @@ nav button.on{color:var(--accent)}
   <section class="view on" id="v-home"><div class="loading">載入中…</div></section>
   <section class="view" id="v-long"></section>
   <section class="view" id="v-short"></section>
+  <section class="view" id="v-after"></section>
   <section class="view" id="v-search">
     <div class="search"><input id="q" type="search" placeholder="輸入代號或名稱，例如 2330、台積電" autocomplete="off" enterkeyhint="search"></div>
     <div id="hits"></div>
@@ -134,6 +139,7 @@ nav button.on{color:var(--accent)}
   <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>總覽</button>
   <button data-v="long"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>多方</button>
   <button data-v="short"><svg viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>空方</button>
+  <button data-v="after"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>盤後</button>
   <button data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>查股</button>
   <button data-v="reports"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>報告</button>
 </nav>
@@ -152,11 +158,12 @@ function renderTabs(){
   const bar=$("#subtabs"); bar.className="tabs "+(view==="long"||view==="short"?view:"");
   let items=[];
   if(view==="home") items=Object.keys(HOME_T).filter(k=>k==="list"||HOME[k]).map(k=>[k,HOME_T[k],k==="list"?null:HOME[k],state.home]);
+  else if(view==="after") items=marginDays().map(([d])=>[d,d.slice(5).replace("-","/"),null,state.after]);
   else if(view==="long"||view==="short") items=lists().filter(s=>s.side===view).map(s=>[s.key,short(s.title),s.latest&&s.days[s.latest]?s.days[s.latest].length:0,state[view]]);
   bar.innerHTML=items.map(([k,t,c,on])=>`<button role="tab" data-tab="${k}" class="${k===on?"on":""}">${esc(t)}${c!=null?`<span class="c num">${c}</span>`:""}</button>`).join("");
   const b=bar.querySelector(".on"); if(b) b.scrollIntoView({block:"nearest",inline:"center"});
 }
-function setHash(){const k=view==="home"?state.home:view==="long"||view==="short"?state[view]:"";history.replaceState(null,"","#"+view+(k?"/"+k:""))}
+function setHash(){const k=view==="home"?state.home:view==="long"||view==="short"||view==="after"?state[view]:"";history.replaceState(null,"","#"+view+(k?"/"+k:""))}
 
 // ── 虛擬分類：籌碼拆成大戶增（多方）／散戶增（空方），週報拆週觀察／週避開 ──
 function lists(){
@@ -225,7 +232,7 @@ function renderHome(){
   <div class="stats">${L.map(s=>{
     const n=s.latest&&s.days[s.latest]?s.days[s.latest].length:null;
     const stale=s.latest&&s.latest<newest&&!/chips|weekly|margin/.test(s.key);
-    return `<a class="stat ${s.side}" data-go="${s.side==="short"?"short":s.side==="info"?"reports":"long"}" data-k="${s.key}">
+    return `<a class="stat ${s.side}" data-go="${s.side==="short"?"short":s.side==="info"?"after":"long"}" data-k="${s.key}">
       <span class="t"><i></i>${esc(short(s.title))}</span>
       <span class="n num">${n==null?"—":n}</span>
       <span class="d num ${stale?"stale":""}">${s.latest?s.latest.slice(5).replace("-","/"):"無資料"}${stale?" 未更新":""}</span></a>`}).join("")}</div></div>`;
@@ -282,6 +289,20 @@ function renderSearch(){
     :`<div class="card"><div class="empty">近 15 個交易日沒有出現在任何名單<br><a href="${chart(q)}" target="_blank" style="color:var(--accent)">到玩股網看 ${esc(q)} ›</a></div></div>`;
 }
 
+// ── 盤後：資券增減報告整頁嵌入，上方分頁切日期 ──
+function marginDays(){const m=H.screeners.find(s=>s.key==="margin");return m?sorted(m.reports).map(d=>[d,m.reports[d]]):[]}
+function renderAfter(){
+  const ds=marginDays();
+  if(!ds.length){$("#v-after").innerHTML=`<div class="card" style="margin:0 16px"><div class="empty">還沒有資券增減報告</div></div>`;return}
+  const cur=ds.find(d=>d[0]===state.after)||ds[0]; state.after=cur[0];
+  const box=$("#v-after"), f=box.querySelector("iframe");
+  if(f&&f.dataset.src===cur[1]) return;
+  box.innerHTML=`<div class="bar"><a href="${cur[1]}" target="_blank">開新視窗 ›</a></div><iframe title="資券增減 ${cur[0]}" data-src="${cur[1]}" src="${cur[1]}"></iframe>`;
+  const fr=box.querySelector("iframe");
+  const fit=()=>{try{fr.style.height=fr.contentDocument.documentElement.scrollHeight+"px"}catch(e){}};
+  fr.addEventListener("load",()=>{fit();try{new ResizeObserver(fit).observe(fr.contentDocument.body)}catch(e){}});
+}
+
 function renderReports(){
   $("#v-reports").innerHTML=`<div class="card"><h2>原始報告<small>點日期開啟完整版</small></h2>${H.screeners.map(s=>{
     const ds=sorted(s.reports);
@@ -292,9 +313,10 @@ function show(v){
   view=v;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
-  const t={home:"選股中心",long:"多方名單",short:"空方名單",search:"查股",reports:"原始報告"}[v];
+  const t={home:"選股中心",long:"多方名單",short:"空方名單",after:"盤後・資券增減",search:"查股",reports:"原始報告"}[v];
+  if(v==="after") renderAfter();
   $("#title").textContent=t; window.scrollTo(0,0);
-  try{localStorage.setItem("hub.view",v);localStorage.setItem("hub.state",JSON.stringify({home:state.home,long:state.long,short:state.short}))}catch(e){}
+  try{localStorage.setItem("hub.view",v);localStorage.setItem("hub.state",JSON.stringify({home:state.home,long:state.long,short:state.short})/* 盤後日期不記，每次開最新 */)}catch(e){}
   if(v==="search") renderSearch();
   renderTabs(); setHash();
 }
@@ -302,9 +324,9 @@ function show(v){
 document.addEventListener("click",e=>{
   const nb=e.target.closest("nav button"); if(nb){show(nb.dataset.v);return}
   const tb=e.target.closest("#subtabs button"); if(tb){
-    if(view==="home"){state.home=tb.dataset.tab;renderHome()}else{state[view]=tb.dataset.tab;renderSide(view)}
+    if(view==="home"){state.home=tb.dataset.tab;renderHome()}else if(view==="after"){state.after=tb.dataset.tab}else{state[view]=tb.dataset.tab;renderSide(view)}
     show(view);return}
-  const st=e.target.closest(".stat"); if(st){e.preventDefault();const g=st.dataset.go;if(g!=="reports"){state[g]=st.dataset.k;renderSide(g)}show(g);return}
+  const st=e.target.closest(".stat"); if(st){e.preventDefault();const g=st.dataset.go;if(g==="long"||g==="short"){state[g]=st.dataset.k;renderSide(g)}show(g);return}
   const kb=e.target.closest(".kinds button"); if(kb){state.kind=kb.dataset.kind;renderSide("long");renderSide("short");return}
   const mb=e.target.closest(".more"); if(mb){state.limit=mb.dataset.more;const side=mb.closest(".view").id.slice(2);renderSide(side)}
 });
@@ -313,7 +335,7 @@ document.addEventListener("change",e=>{
 });
 $("#q").addEventListener("input",renderSearch);
 function route(){
-  const m=/^#(home|long|short|search|reports)(?:\/(\w+))?/.exec(location.hash); if(!m) return null;
+  const m=/^#(home|long|short|after|search|reports)(?:\/([\w-]+))?/.exec(location.hash); if(!m) return null;
   if(m[2]){if(m[1]==="home")state.home=m[2];else state[m[1]]=m[2]}
   return m[1];
 }
