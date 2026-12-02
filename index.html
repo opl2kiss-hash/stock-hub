@@ -199,7 +199,8 @@ function renderTabs(){
   bar.innerHTML=items.map(([k,t,c,on])=>`<button role="tab" data-tab="${k}" class="${k===on?"on":""}">${esc(t)}${c!=null?`<span class="c num">${c}</span>`:""}</button>`).join("");
   const b=bar.querySelector(".on"); if(b) b.scrollIntoView({block:"nearest",inline:"center"});
 }
-function setHash(){const k=view==="home"?state.home:view==="long"||view==="short"?state[view]:"";  // 盤後不記日期，重開一律看最新history.replaceState(null,"","#"+view+(k?"/"+k:""))}
+// 盤後不記日期，重開一律看最新
+function setHash(){const k=view==="home"?state.home:view==="long"||view==="short"?state[view]:"";history.replaceState(null,"","#"+view+(k?"/"+k:""))}
 
 // ── 虛擬分類：籌碼拆成大戶增（多方）／散戶增（空方），週報拆週觀察／週避開 ──
 function lists(){
