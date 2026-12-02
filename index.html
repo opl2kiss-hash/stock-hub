@@ -199,7 +199,7 @@ function renderTabs(){
   bar.innerHTML=items.map(([k,t,c,on])=>`<button role="tab" data-tab="${k}" class="${k===on?"on":""}">${esc(t)}${c!=null?`<span class="c num">${c}</span>`:""}</button>`).join("");
   const b=bar.querySelector(".on"); if(b) b.scrollIntoView({block:"nearest",inline:"center"});
 }
-function setHash(){const k=view==="home"?state.home:view==="long"||view==="short"||view==="after"?state[view]:"";history.replaceState(null,"","#"+view+(k?"/"+k:""))}
+function setHash(){const k=view==="home"?state.home:view==="long"||view==="short"?state[view]:"";  // 盤後不記日期，重開一律看最新history.replaceState(null,"","#"+view+(k?"/"+k:""))}
 
 // ── 虛擬分類：籌碼拆成大戶增（多方）／散戶增（空方），週報拆週觀察／週避開 ──
 function lists(){
@@ -383,7 +383,7 @@ document.addEventListener("change",e=>{
 $("#q").addEventListener("input",renderSearch);
 function route(){
   const m=/^#(home|long|short|after|search|reports)(?:\/([\w-]+))?/.exec(location.hash); if(!m) return null;
-  if(m[2]){if(m[1]==="home")state.home=m[2];else state[m[1]]=m[2]}
+  if(m[2]&&m[1]!=="after"){if(m[1]==="home")state.home=m[2];else state[m[1]]=m[2]}
   return m[1];
 }
 window.addEventListener("hashchange",()=>{if(!H)return;const v=route();if(v){renderHome();renderSide("long");renderSide("short");show(v)}});
@@ -399,6 +399,7 @@ async function load(){
   let v="home";
   try{v=localStorage.getItem("hub.view")||"home";Object.assign(state,JSON.parse(localStorage.getItem("hub.state")||"{}"))}catch(e){}
   v=route()||v;
+  state.after=null;  // 有新資料時盤後回到最新一天
   renderHome();renderSide("long");renderSide("short");renderReports();
   show(v);
   liveLoop();
