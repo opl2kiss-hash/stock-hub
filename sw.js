@@ -1,4 +1,4 @@
-// 版本：2026-12-03 17:17
+// 版本：2026-12-03 17:57
 // App 介面離線可開；資料與報告一律先走網路，斷線才用快取。
 const CACHE = "hub-v1";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
