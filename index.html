@@ -123,6 +123,11 @@ nav button.on{color:var(--accent)}
 .foot{font-size:11px;color:var(--muted);text-align:center;padding:6px 0 20px}
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 .more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:13px;color:var(--accent);padding:10px;cursor:pointer}
+.us summary{list-style:none;cursor:pointer}.us summary::-webkit-details-marker{display:none}
+.us .arw{flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);margin:0 4px}
+.us[open] .arw{transform:rotate(-135deg) translate(-2px,-2px)}.us[open]>summary,.twbox{background:var(--card2)}
+.twbox{padding-left:10px;border-left:3px solid var(--accent)}.twh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:9px 14px 9px 4px;border-top:1px solid var(--line)}
+.twh a{color:var(--accent);text-decoration:none;white-space:nowrap}.twbox .pill{background:var(--card)}.twbox .row{padding-left:4px}
 </style>
 </head>
 <body>
@@ -177,7 +182,7 @@ function liveBadge(){
   const on=liveOn(), sess=inSession();
   $("#sub").innerHTML=`資料日 ${H.day}　`+(on?`<span style="color:${sess?"var(--up)":"var(--muted)"}">● ${sess?"即時":"今日收盤"} ${esc(LIVE.ts.slice(11,16))}</span>`:`更新於 ${H.built}`);
 }
-function rerender(){const y=window.scrollY;renderHome();renderSide("long");renderSide("short");if(view==="search")renderSearch();window.scrollTo(0,y);liveBadge()}
+function rerender(){const y=window.scrollY,op=[...document.querySelectorAll("details.us[open]")].map(e=>e.dataset.s);renderHome();renderSide("long");renderSide("short");if(view==="search")renderSearch();document.querySelectorAll("details.us").forEach(e=>{if(op.includes(e.dataset.s))e.open=true});window.scrollTo(0,y);liveBadge()}
 function liveLoop(){
   clearTimeout(liveTimer);
   if(document.visibilityState!=="visible") return;
@@ -324,8 +329,18 @@ function usCards(us){
   const T=[["big","美股收盤漲 8% 以上"],["cross","美股 MA17 上穿 MA95"],["up95","美股站上 MA95"],["up17","美股站上 MA17"],["rest","其他大型股漲 8% 以上"]];
   return T.map(([k,t])=>{
     const L=us.filter(x=>x.sig[0]===k); if(!L.length) return "";
-    return `<div class="card"><h2>${t}<small>${L.length} 檔</small></h2>${k==="rest"?'<div class="hint">沒有整理到台股概念股</div>':""}${L.map(x=>`<a class="row" href="https://finance.yahoo.com/quote/${encodeURIComponent(x.s)}" target="_blank" rel="noopener">
-      <div class="id"><div class="nm">${esc(x.s)}</div><div class="score" style="font-size:13px">${esc(x.desc)}</div></div><div class="px num"><b class="${x.r>0?"u":x.r<0?"dn":""}">${x.r>0?"+":""}${x.r.toFixed(1)}%</b></div></a>`).join("")}</div>`}).join("");
+    return `<div class="card"><h2>${t}<small>${L.length} 檔</small></h2>${k!=="rest"?'<div class="hint">點一下展開台股概念股</div>':""}${k==="rest"?'<div class="hint">沒有整理到台股概念股</div>':""}${L.map(usRow).join("")}</div>`}).join("");
+}
+
+function usRow(x){
+  const pct=`<div class="px num"><b class="${x.r>0?"u":x.r<0?"dn":""}">${x.r>0?"+":""}${x.r.toFixed(1)}%</b></div>`;
+  const head=`<div class="id"><div class="nm">${esc(x.s)}</div><div class="score" style="font-size:13px">${esc(x.desc)}</div></div>`;
+  const yahoo=`https://finance.yahoo.com/quote/${encodeURIComponent(x.s)}`;
+  if(x.sig[0]==="rest") return `<a class="row" href="${yahoo}" target="_blank" rel="noopener">${head}${pct}</a>`;
+  const tw=x.tw||[];
+  return `<details class="us" data-s="${esc(x.s)}"><summary class="row">${head}${pct}<i class="arw"></i></summary><div class="twbox">
+    <div class="twh"><span>${tw.length?`台股概念股 ${tw.length} 檔${x.th?`（${esc(x.th)}）`:""}`:"台股沒有明顯的概念股"}</span><a href="${yahoo}" target="_blank" rel="noopener">看 ${esc(x.s)} ›</a></div>
+    ${tw.map(t=>row({...t,k:"個股"},"",`<span class="pill num">距MA17 ${t.g>0?"+":""}${t.g.toFixed(1)}%</span>${t.x?'<span class="pill accent">直接供應</span>':""}`)).join("")}</div></details>`;
 }
 
 // ── 查股：近 15 個交易日在哪些名單出現 ──
