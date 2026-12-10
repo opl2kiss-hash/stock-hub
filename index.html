@@ -228,7 +228,7 @@ function spark(code,w=72,h=26){
 }
 
 function row(p,right,extraTags=""){
-  const tags=[p.k==="ETF"?'<span class="pill accent">ETF</span>':"",p.t?`<span class="pill">${esc(p.t)}</span>`:"",extraTags].join("");
+  const tags=[p.k==="ETF"?'<span class="pill accent">ETF</span>':"",p.t?`<span class="pill">${esc(p.t)}</span>`:"",p.u?`<span class="pill" style="white-space:normal;border-radius:8px">← ${esc(p.u)}</span>`:"",extraTags].join("");
   return `<a class="row" href="${chart(p.c)}" target="_blank" rel="noopener">
     <div class="id"><div class="nm">${esc(p.n||p.c)}<span class="cd num">${esc(p.c)}</span></div>${tags.trim()?`<div class="tags">${tags}</div>`:""}</div>
     ${spark(p.c)}${price(p)}<div class="side">${right||""}</div></a>`;
@@ -257,6 +257,7 @@ function renderHome(){
     if(s.side!=="long"&&s.side!=="short") continue;
     const d=s.latest; if(!d||!s.days[d]) continue;
     for(const p of s.days[d]){
+      if(p.w) continue;  // 美股連動的「等拉回／等站回」不算共振
       const m=agg[s.side]; if(!m.has(p.c)) m.set(p.c,{p,src:[]});
       m.get(p.c).src.push(s);
     }
@@ -277,7 +278,7 @@ function renderHome(){
   </div>
   <div class="stats">${L.map(s=>{
     const n=s.latest&&s.days[s.latest]?s.days[s.latest].length:null;
-    const stale=s.latest&&s.latest<newest&&!/chips|weekly|margin/.test(s.key);
+    const stale=s.latest&&s.latest<newest&&!/chips|weekly|margin|us_link/.test(s.key);
     return `<a class="stat ${s.side}" data-go="${s.side==="short"?"short":s.side==="info"?"after":"long"}" data-k="${s.key}">
       <span class="t"><i></i>${esc(short(s.title))}</span>
       <span class="n num">${n==null?"—":n}</span>
@@ -314,8 +315,17 @@ function renderSide(side){
     <div class="kinds">${[["all","全部"],["stock","個股"],["etf","ETF"]].map(([k,t])=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`).join("")}</div></div>
     <div class="card ${side==="short"?"short-list":""}"><div class="desc">${esc(cur.desc||"")}　${all} 檔${prev?`　<span class="pill ${side==="short"?"down":"up"}">新</span> = 前一日沒有`:""}</div>
     ${picks.length?picks.slice(0,limit).map(p=>row(p,gradeBox(p),prev&&!prevSet.has(p.c)?`<span class="pill ${side==="short"?"down":"up"}">新</span>`:"")).join(""):`<div class="empty">這天沒有符合的${state.kind==="etf"?" ETF":state.kind==="stock"?"個股":""}</div>`}
-    ${picks.length>limit?`<button class="more" data-more="${cur.key+day}">顯示全部 ${picks.length} 檔</button>`:""}</div>`;
+    ${picks.length>limit?`<button class="more" data-more="${cur.key+day}">顯示全部 ${picks.length} 檔</button>`:""}${cur.no&&day===cur.us_day?`<div class="empty">另有 ${cur.no} 檔不適合進場（MA17 在 MA95 之下），看完整報告</div>`:""}</div>${cur.us&&day===cur.us_day?usCards(cur.us):""}`;
   useLive=true;
+}
+
+// ── 美股連動：當天有訊號的美股＋中文產業說明，一檔只列在最強的訊號 ──
+function usCards(us){
+  const T=[["big","美股收盤漲 8% 以上"],["cross","美股 MA17 上穿 MA95"],["up95","美股站上 MA95"],["up17","美股站上 MA17"],["rest","其他大型股漲 8% 以上"]];
+  return T.map(([k,t])=>{
+    const L=us.filter(x=>x.sig[0]===k); if(!L.length) return "";
+    return `<div class="card"><h2>${t}<small>${L.length} 檔</small></h2>${k==="rest"?'<div class="hint">沒有整理到台股概念股</div>':""}${L.map(x=>`<a class="row" href="https://finance.yahoo.com/quote/${encodeURIComponent(x.s)}" target="_blank" rel="noopener">
+      <div class="id"><div class="nm">${esc(x.s)}</div><div class="score" style="font-size:13px">${esc(x.desc)}</div></div><div class="px num"><b class="${x.r>0?"u":x.r<0?"dn":""}">${x.r>0?"+":""}${x.r.toFixed(1)}%</b></div></a>`).join("")}</div>`}).join("");
 }
 
 // ── 查股：近 15 個交易日在哪些名單出現 ──
