@@ -1,24 +1,37 @@
-<!doctype html><html lang="zh-Hant"><head><!--MOBILEFIT v1-->
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="zh-Hant"><head><!--MOBILEFIT v3-->
+<meta name="viewport" id="mf-vp" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* 手機版／電腦版：與選股中心共用 hub.mode；電腦版＝原始桌面版面 */
+(function(){var m="mobile";try{m=localStorage.getItem("hub.mode")||"mobile"}catch(e){}
+if(m==="desktop"){document.documentElement.classList.add("mf-desk");document.getElementById("mf-vp").setAttribute("content","width=1200")}})();
+</script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:760px){
-  html,body{max-width:100%;overflow-x:hidden}
-  body{min-width:0!important;width:auto!important;margin-left:0!important;margin-right:0!important}
-  body>*,.container,.wrap,.wrapper,main,section,header{max-width:100%!important;min-width:0!important;box-sizing:border-box}
-  .mf-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-  img,video,canvas,iframe{max-width:100%}
-  pre{white-space:pre-wrap;word-break:break-word}
-  input,select,textarea{font-size:16px!important}
+  html:not(.mf-desk),html:not(.mf-desk) body{max-width:100%;overflow-x:hidden}
+  html:not(.mf-desk) body{min-width:0!important;width:auto!important;margin-left:0!important;margin-right:0!important}
+  html:not(.mf-desk) body>*,html:not(.mf-desk) .container,html:not(.mf-desk) .wrap,html:not(.mf-desk) .wrapper,html:not(.mf-desk) main,html:not(.mf-desk) section,html:not(.mf-desk) header{max-width:100%!important;min-width:0!important;box-sizing:border-box}
+  html:not(.mf-desk) .mf-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  html:not(.mf-desk) img,html:not(.mf-desk) video,html:not(.mf-desk) canvas,html:not(.mf-desk) iframe{max-width:100%}
+  html:not(.mf-desk) pre{white-space:pre-wrap;word-break:break-word}
+  html:not(.mf-desk) input,html:not(.mf-desk) select,html:not(.mf-desk) textarea{font-size:16px!important}
 }
+#mf-mode{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:2147483000;display:flex;background:rgba(20,24,31,.88);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:2px;font:600 12px/1 -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#mf-mode button{border:0;background:none;color:#aab4c0;font:inherit;padding:6px 9px;border-radius:99px;cursor:pointer}
+#mf-mode button.on{background:#e6edf3;color:#111}
+html.mf-desk #mf-mode{font-size:22px}
 </style>
 <script>
-(function(){if(innerWidth>760)return;
+(function(){var desk=document.documentElement.classList.contains("mf-desk");
+function bar(){if(window.top!==window||document.getElementById("mf-mode")||(!desk&&innerWidth>760))return;var b=document.createElement("div");b.id="mf-mode";
+b.innerHTML='<button data-m="mobile">📱 手機版</button><button data-m="desktop">🖥 電腦版</button>';
+b.querySelectorAll("button").forEach(function(x){if((x.dataset.m==="desktop")===desk)x.className="on";
+x.onclick=function(){if((x.dataset.m==="desktop")===desk)return;try{localStorage.setItem("hub.mode",x.dataset.m)}catch(e){}location.replace(location.pathname+"?m="+Date.now()+location.hash)}});document.body.appendChild(b)}
 function scrollsX(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowX;if(o==="auto"||o==="scroll")return true}return false}
-function fit(){document.querySelectorAll("table").forEach(function(t){if(t.closest(".mf-scroll")||t.parentElement.closest("table")||scrollsX(t))return;
+function fit(){if(desk||innerWidth>760)return;document.querySelectorAll("table").forEach(function(t){if(t.closest(".mf-scroll")||t.parentElement.closest("table")||scrollsX(t))return;
 var w=document.createElement("div");w.className="mf-scroll";t.parentNode.insertBefore(w,t);w.appendChild(t)})}
 var q=0;function later(){if(!q){q=1;setTimeout(function(){q=0;fit()},50)}}
-document.addEventListener("DOMContentLoaded",function(){fit();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})})();
+document.addEventListener("DOMContentLoaded",function(){bar();fit();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})})();
 </script>
 <!--/MOBILEFIT--><meta charset="utf-8"><title>台股智慧空方 V1.0</title><style>
 :root{color-scheme:dark}.kind-btns{display:inline-flex;border:1px solid #2b3d5c;border-radius:8px;overflow:hidden;vertical-align:middle}.kind-btn{background:#0f192b;color:#9fb0ca;border:0;padding:6px 14px;cursor:pointer;font-weight:700}.kind-btn+.kind-btn{border-left:1px solid #2b3d5c}.kind-btn.active{background:#2563eb;color:#fff}.kind-btn b{font-weight:400;opacity:.8;margin-left:4px}body{background:#0b1120;color:#e5edf8;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;margin:0;padding:20px}main{max-width:1600px;margin:auto}h1{font-size:26px}.sub,.small{color:#9fb0ca}.small{font-size:12px}.panel{background:#141f34;border:1px solid #283b57;border-radius:14px;padding:16px;margin:14px 0}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input,select{background:#0b1120;color:white;border:1px solid #435675;padding:10px;border-radius:8px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th,td{padding:10px;border-bottom:1px solid #26364d;text-align:right}th{text-align:right;cursor:pointer;color:#c3d3eb}th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}a{color:#78b9ff;text-decoration:none}.tablewrap{overflow-x:auto}.up{color:#ff5964;font-weight:600}.down{color:#37cb88;font-weight:600}.flat{color:#cbd5e1}.grade{font-weight:700}.warn{color:#ffd38c}details{cursor:pointer}summary{color:#78b9ff} .stats{display:flex;gap:16px;flex-wrap:wrap}.live{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px}.live button{background:#1d3557;color:#e5edf8;border:1px solid #435675;border-radius:8px;padding:6px 12px;cursor:pointer}.dot{width:9px;height:9px;border-radius:50%;background:#64748b;display:inline-block}.dot.on{background:#37cb88;animation:pulse 2s infinite}.dot.bad{background:#ffb454}@keyframes pulse{50%{opacity:.35}}td.fl-up{animation:flu 1.4s}td.fl-down{animation:fld 1.4s}@keyframes flu{0%{background:rgba(255,89,100,.45)}}@keyframes fld{0%{background:rgba(55,203,136,.45)}}</style><script>/* 以 file:// 開啟時改由本機服務提供，報價才不受瀏覽器限制 */if(location.protocol==='file:'){var s=document.createElement('script');s.src='http://127.0.0.1:8765/api/ping.js';s.onload=function(){var n=location.pathname.split('/').pop();location.replace('http://127.0.0.1:8765/smartshort/'+(n==='index.html'?'latest':n))};document.head.appendChild(s)}</script></head><body><main><h1>📉 台股智慧空方 V1.0</h1><p class="sub" id="meta"></p><section class="panel live"><span class="dot" id="liveDot"></span><span id="liveText">正在連線本機報價服務…</span><button id="liveBtn" type="button">立即更新</button></section><section class="panel controls"><label>歷史日期 <select id="day"><option value="">選擇日期</option><option value="../date/2026-12-14.html" selected>2026-12-14</option><option value="../date/2026-12-11.html">2026-12-11</option><option value="../date/2026-12-10.html">2026-12-10</option><option value="../date/2026-12-09.html">2026-12-09</option><option value="../date/2026-12-08.html">2026-12-08</option><option value="../date/2026-12-07.html">2026-12-07</option><option value="../date/2026-12-04.html">2026-12-04</option><option value="../date/2026-12-03.html">2026-12-03</option><option value="../date/2026-12-02.html">2026-12-02</option><option value="../date/2026-12-01.html">2026-12-01</option><option value="../date/2026-11-30.html">2026-11-30</option><option value="../date/2026-11-27.html">2026-11-27</option><option value="../date/2026-11-26.html">2026-11-26</option><option value="../date/2026-11-25.html">2026-11-25</option><option value="../date/2026-11-24.html">2026-11-24</option><option value="../date/2026-11-23.html">2026-11-23</option><option value="../date/2026-11-20.html">2026-11-20</option></select></label><span class="kind-btns"><button type="button" class="kind-btn active" data-kind="個股">個股<b id="nStock"></b></button><button type="button" class="kind-btn" data-kind="ETF">ETF<b id="nEtf"></b></button></span><input id="q" placeholder="搜尋股號／簡稱"><select id="market"><option value="">全部市場</option><option>上市</option><option>上櫃</option></select><select id="grade"><option value="">全部等級</option><option value="A">A級</option><option value="B">B級</option><option value="C">C級</option></select><select id="sort"><option value="score">最終評分優先</option><option value="risk_first">低追空風險優先</option><option value="raw_score">量價原始分</option><option value="ratio">量能倍數</option><option value="volpct">成交量百分位</option><option value="change">漲跌幅</option><option value="deviation">MA20乖離</option><option value="risk_penalty">風險扣分</option></select></section><section class="panel"><div id="count"></div><div class="tablewrap"><table><thead><tr><th>股號</th><th>股名</th><th>市場</th><th id="thPrice">收盤價</th><th>漲跌幅</th><th>量能倍數</th><th>量價狀態</th><th>MA20乖離率</th><th>5日漲跌</th><th>換手率</th><th>等級</th><th>最終評分</th><th>追空風險</th><th>詳情</th></tr></thead><tbody id="rows"></tbody></table></div></section><p class="small">空方鏡像評分：量能25、持續15、量價20（量增價跌）、型態15（跌破20日低點）、趨勢10（MA20下彎、收在MA20與MA60下）、相對5（落後大盤）；MA20負乖離過大（超跌）、短期急跌、ATR波動、爆量長下影採風險扣分（上限35）。3年回測（2023/11–2026/11，隔日開盤放空）：大盤弱（0050&lt;MA20）時 A 級 T+10 勝率 61%、平均 +0.78%（樣本61），B 級 53%、+0.73%，隨機放空 53%、+0.39%；大盤強時放空無優勢（A 級 48%、-1.19%）；超跌後追空勝率僅 25%。優勢小且逐年不穩，評分不是勝率。盤中現價與量價欄位即時換算，名單與等級維持報告日收盤結果。2026/11/23 起平盤下禁空，融券／借券賣出價不得低於前一日收盤。停損建議：收盤站回 MA20。不構成投資建議。</p></main><script>

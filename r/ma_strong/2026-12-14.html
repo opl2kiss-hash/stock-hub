@@ -1,24 +1,37 @@
-<!doctype html><html lang="zh-Hant"><head><!--MOBILEFIT v1-->
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="zh-Hant"><head><!--MOBILEFIT v3-->
+<meta name="viewport" id="mf-vp" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* 手機版／電腦版：與選股中心共用 hub.mode；電腦版＝原始桌面版面 */
+(function(){var m="mobile";try{m=localStorage.getItem("hub.mode")||"mobile"}catch(e){}
+if(m==="desktop"){document.documentElement.classList.add("mf-desk");document.getElementById("mf-vp").setAttribute("content","width=1200")}})();
+</script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:760px){
-  html,body{max-width:100%;overflow-x:hidden}
-  body{min-width:0!important;width:auto!important;margin-left:0!important;margin-right:0!important}
-  body>*,.container,.wrap,.wrapper,main,section,header{max-width:100%!important;min-width:0!important;box-sizing:border-box}
-  .mf-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-  img,video,canvas,iframe{max-width:100%}
-  pre{white-space:pre-wrap;word-break:break-word}
-  input,select,textarea{font-size:16px!important}
+  html:not(.mf-desk),html:not(.mf-desk) body{max-width:100%;overflow-x:hidden}
+  html:not(.mf-desk) body{min-width:0!important;width:auto!important;margin-left:0!important;margin-right:0!important}
+  html:not(.mf-desk) body>*,html:not(.mf-desk) .container,html:not(.mf-desk) .wrap,html:not(.mf-desk) .wrapper,html:not(.mf-desk) main,html:not(.mf-desk) section,html:not(.mf-desk) header{max-width:100%!important;min-width:0!important;box-sizing:border-box}
+  html:not(.mf-desk) .mf-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  html:not(.mf-desk) img,html:not(.mf-desk) video,html:not(.mf-desk) canvas,html:not(.mf-desk) iframe{max-width:100%}
+  html:not(.mf-desk) pre{white-space:pre-wrap;word-break:break-word}
+  html:not(.mf-desk) input,html:not(.mf-desk) select,html:not(.mf-desk) textarea{font-size:16px!important}
 }
+#mf-mode{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:2147483000;display:flex;background:rgba(20,24,31,.88);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:2px;font:600 12px/1 -apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#mf-mode button{border:0;background:none;color:#aab4c0;font:inherit;padding:6px 9px;border-radius:99px;cursor:pointer}
+#mf-mode button.on{background:#e6edf3;color:#111}
+html.mf-desk #mf-mode{font-size:22px}
 </style>
 <script>
-(function(){if(innerWidth>760)return;
+(function(){var desk=document.documentElement.classList.contains("mf-desk");
+function bar(){if(window.top!==window||document.getElementById("mf-mode")||(!desk&&innerWidth>760))return;var b=document.createElement("div");b.id="mf-mode";
+b.innerHTML='<button data-m="mobile">📱 手機版</button><button data-m="desktop">🖥 電腦版</button>';
+b.querySelectorAll("button").forEach(function(x){if((x.dataset.m==="desktop")===desk)x.className="on";
+x.onclick=function(){if((x.dataset.m==="desktop")===desk)return;try{localStorage.setItem("hub.mode",x.dataset.m)}catch(e){}location.replace(location.pathname+"?m="+Date.now()+location.hash)}});document.body.appendChild(b)}
 function scrollsX(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowX;if(o==="auto"||o==="scroll")return true}return false}
-function fit(){document.querySelectorAll("table").forEach(function(t){if(t.closest(".mf-scroll")||t.parentElement.closest("table")||scrollsX(t))return;
+function fit(){if(desk||innerWidth>760)return;document.querySelectorAll("table").forEach(function(t){if(t.closest(".mf-scroll")||t.parentElement.closest("table")||scrollsX(t))return;
 var w=document.createElement("div");w.className="mf-scroll";t.parentNode.insertBefore(w,t);w.appendChild(t)})}
 var q=0;function later(){if(!q){q=1;setTimeout(function(){q=0;fit()},50)}}
-document.addEventListener("DOMContentLoaded",function(){fit();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})})();
+document.addEventListener("DOMContentLoaded",function(){bar();fit();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})})();
 </script>
 <!--/MOBILEFIT--><meta charset="utf-8"><title>均線強勢股</title><script>if(location.protocol==='file:'){var s=document.createElement('script');s.src='http://127.0.0.1:8765/api/ping.js';s.onload=function(){var n=location.pathname.split('/').pop();location.replace('http://127.0.0.1:8765/mastrong/'+(/^\d{4}-\d{2}-\d{2}\.html$/.test(n)?n:'latest'))};document.head.appendChild(s)}</script><style>.livebar{font-size:13px;color:#9fb0ca;margin:6px 0 0}.livebar.on{color:#5fe0a5}.livebar.bad{color:#ffb454}td.fl-up{animation:flu 1.4s}td.fl-down{animation:fld 1.4s}@keyframes flu{0%{background:rgba(255,89,100,.45)}}@keyframes fld{0%{background:rgba(55,203,136,.45)}}</style>
 <style>
