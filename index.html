@@ -435,7 +435,16 @@ async function load(){
 }
 load();
 document.addEventListener("visibilitychange",()=>{if(H)liveLoop();if(document.visibilityState==="visible"&&H){fetch("data/hub.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.built!==H.built)load()}).catch(()=>{})}});
-if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+// 新版自動套用：回到 App 時檢查新版本，裝好就重新載入一次（加到主畫面的 App 不會自己重開）
+if("serviceWorker" in navigator){
+  const hadSW=!!navigator.serviceWorker.controller;
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>

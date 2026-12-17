@@ -1,25 +1,26 @@
-// 版本：2026-12-18 06:40
-// App 介面離線可開；資料與報告一律先走網路，斷線才用快取。
-const CACHE = "hub-v1";
+// 版本：2026-12-18 06:41
+// 一律直接向網路拿最新（略過瀏覽器 10 分鐘快取）；只有斷線時才用存下來的舊版。
+const CACHE = "hub-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  const key = url.origin + url.pathname;          // 存檔不分 ?t= 參數
   e.respondWith(
-    fetch(e.request).then(res => {
-      if (res.ok) {
-        const copy = res.clone();
-        const key = url.pathname.endsWith("hub.json") ? new Request(url.pathname) : e.request;
-        caches.open(CACHE).then(c => c.put(key, copy));
-      }
+    fetch(e.request.url, { cache: "no-store", credentials: "same-origin" }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
       return res;
-    }).catch(() => caches.match(url.pathname.endsWith("hub.json") ? new Request(url.pathname) : e.request))
+    }).catch(() => caches.match(key).then(r => r || caches.match("./")))
   );
 });
