@@ -1,4 +1,26 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>均線強勢股</title><script>if(location.protocol==='file:'){var s=document.createElement('script');s.src='http://127.0.0.1:8765/api/ping.js';s.onload=function(){var n=location.pathname.split('/').pop();location.replace('http://127.0.0.1:8765/mastrong/'+(/^\d{4}-\d{2}-\d{2}\.html$/.test(n)?n:'latest'))};document.head.appendChild(s)}</script><style>.livebar{font-size:13px;color:#9fb0ca;margin:6px 0 0}.livebar.on{color:#5fe0a5}.livebar.bad{color:#ffb454}td.fl-up{animation:flu 1.4s}td.fl-down{animation:fld 1.4s}@keyframes flu{0%{background:rgba(255,89,100,.45)}}@keyframes fld{0%{background:rgba(55,203,136,.45)}}</style>
+<!doctype html><html lang="zh-Hant"><head><!--MOBILEFIT v1-->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  body{min-width:0!important;width:auto!important;margin-left:0!important;margin-right:0!important}
+  body>*,.container,.wrap,.wrapper,main,section,header{max-width:100%!important;min-width:0!important;box-sizing:border-box}
+  .mf-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  img,video,canvas,iframe{max-width:100%}
+  pre{white-space:pre-wrap;word-break:break-word}
+  input,select,textarea{font-size:16px!important}
+}
+</style>
+<script>
+(function(){if(innerWidth>760)return;
+function scrollsX(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowX;if(o==="auto"||o==="scroll")return true}return false}
+function fit(){document.querySelectorAll("table").forEach(function(t){if(t.closest(".mf-scroll")||t.parentElement.closest("table")||scrollsX(t))return;
+var w=document.createElement("div");w.className="mf-scroll";t.parentNode.insertBefore(w,t);w.appendChild(t)})}
+var q=0;function later(){if(!q){q=1;setTimeout(function(){q=0;fit()},50)}}
+document.addEventListener("DOMContentLoaded",function(){fit();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})})();
+</script>
+<!--/MOBILEFIT--><meta charset="utf-8"><title>均線強勢股</title><script>if(location.protocol==='file:'){var s=document.createElement('script');s.src='http://127.0.0.1:8765/api/ping.js';s.onload=function(){var n=location.pathname.split('/').pop();location.replace('http://127.0.0.1:8765/mastrong/'+(/^\d{4}-\d{2}-\d{2}\.html$/.test(n)?n:'latest'))};document.head.appendChild(s)}</script><style>.livebar{font-size:13px;color:#9fb0ca;margin:6px 0 0}.livebar.on{color:#5fe0a5}.livebar.bad{color:#ffb454}td.fl-up{animation:flu 1.4s}td.fl-down{animation:fld 1.4s}@keyframes flu{0%{background:rgba(255,89,100,.45)}}@keyframes fld{0%{background:rgba(55,203,136,.45)}}</style>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{background:#0b1120;color:#e5edf8;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;margin:0;padding:20px;line-height:1.5}

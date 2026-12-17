@@ -1,6 +1,28 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
-<head>
+<head><!--MOBILEFIT v1-->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:760px){
+  html,body{max-width:100%;overflow-x:hidden}
+  body{min-width:0!important;width:auto!important;margin-left:0!important;margin-right:0!important}
+  body>*,.container,.wrap,.wrapper,main,section,header{max-width:100%!important;min-width:0!important;box-sizing:border-box}
+  .mf-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  img,video,canvas,iframe{max-width:100%}
+  pre{white-space:pre-wrap;word-break:break-word}
+  input,select,textarea{font-size:16px!important}
+}
+</style>
+<script>
+(function(){if(innerWidth>760)return;
+function scrollsX(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowX;if(o==="auto"||o==="scroll")return true}return false}
+function fit(){document.querySelectorAll("table").forEach(function(t){if(t.closest(".mf-scroll")||t.parentElement.closest("table")||scrollsX(t))return;
+var w=document.createElement("div");w.className="mf-scroll";t.parentNode.insertBefore(w,t);w.appendChild(t)})}
+var q=0;function later(){if(!q){q=1;setTimeout(function(){q=0;fit()},50)}}
+document.addEventListener("DOMContentLoaded",function(){fit();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})})();
+</script>
+<!--/MOBILEFIT-->
 <meta charset="utf-8">
 <title>空方選股 v1｜台股｜2026-12-09 18:26</title>
 <style>

@@ -115,7 +115,9 @@ nav button{flex:1;border:0;background:none;font:inherit;font-size:11px;color:var
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--accent)}
 #v-after{margin:0 -16px}
-#v-after iframe{display:block;width:100%;border:0;min-height:calc(100vh - 160px);background:var(--bg)}
+#v-after{overflow:hidden}
+/* iPhone 的 iframe 會被內容撐寬，用 1px＋min-width 固定在螢幕寬 */
+#v-after iframe{display:block;width:1px;min-width:100%;max-width:100%;border:0;min-height:calc(100vh - 160px);background:var(--bg)}
 #v-after .bar{display:flex;justify-content:flex-end;padding:0 16px 8px}
 #v-after .bar a{font-size:13px;color:var(--accent);text-decoration:none}
 .legend{display:flex;gap:10px;font-size:11px;color:var(--muted);padding:0 14px 10px}
