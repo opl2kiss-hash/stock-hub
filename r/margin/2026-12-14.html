@@ -221,6 +221,11 @@ h3 { font-size: 15px; margin: 14px 0 6px; }
     <div id="bearPicks"></div>
   </section>
 
+  <section id="turnSec" aria-labelledby="turn-h" hidden>
+    <h2 id="turn-h">轉強觀察名單</h2>
+    <div id="turnPicks"></div>
+  </section>
+
   <section id="alertSec" aria-labelledby="alert-h" hidden>
     <h2 id="alert-h">注意事項</h2>
     <ul class="alerts" id="alerts"></ul>
@@ -233,7 +238,7 @@ h3 { font-size: 15px; margin: 14px 0 6px; }
     <p><strong>短期均線:</strong>指數卡片旁列出 5、10、20 日均線(以每日收盤計算,含當日)。均線數值紅色=今日收盤在均線之上,綠色=沒站上。昨收在均線下、今日收盤在上記「今日站上」,昨收在上、今收在下記「今日跌破」(粗體);沒有穿越則標示「已站上」或「未站上」(指收盤相對均線)。</p>
     <p><strong>大盤與櫃買:</strong>加權指數的當日走勢取自證交所每 5 秒指數(每分鐘一點);櫃買中心沒有公開盤中指數,只顯示近 30 日 K 線。成交金額為官方市場統計。</p>
     <p><strong>參考進場區(規則計算,非投資建議):</strong>收盤在月線(20 日均線)之上時,參考區=月線到月線+0.5 ATR(14 日平均真實波幅),停損參考=月線−1 ATR;收盤在月線下則不給進場區,等站回月線。均線與 ATR 用 Yahoo Finance 日線計算,當日價格用官方行情。量比=當日成交量 ÷ 前 20 日均量。</p>
-    <p><strong>今日選股:</strong>讀桌面各多方選股當天的報告(台股智慧多方、多方選股、股票監控、做多三要件、長線翻倍、均線強勢股、轉強觀察、美股連動、精選多方),不重跑選股,也不含空方選股。「重疊」=同一檔當天出現在 2 支以上選股,與選股中心「多方共振」同規則:美股連動的等拉回/等站回、轉強觀察的等回踩還不是買點,不算入選。「再度入選」=今天只在 1 支選股、但前 30 個日曆天內也被選過;均線強勢股是每天延續的強勢清單,只用來算重疊。「前 30 天入選」欄列出之前被選出的天數、期間與哪些選股,「首次」表示前 30 天沒被選過。</p>
+    <p><strong>今日選股:</strong>讀桌面各多方選股當天的報告(台股智慧多方、多方選股、股票監控、做多三要件、長線翻倍、均線強勢股、轉強觀察、美股連動、精選多方),不重跑選股,也不含空方選股。「評分」=各選股權重加總(轉強觀察 3;股票監控、高勝率選股、多方選股 2;其餘 1),前 30 天選過再 +1;權重依 2026-12-20 回測(連 3 天跌破 MA10 出場)證據強度訂,只是排序參考。「重疊」=同一檔當天出現在 2 支以上選股,與選股中心「多方共振」同規則:美股連動的等拉回/等站回、轉強觀察的等回踩還不是買點,不算入選。「再度入選」=今天只在 1 支選股、但前 30 個日曆天內也被選過;均線強勢股是每天延續的強勢清單,只用來算重疊。「前 30 天入選」欄列出之前被選出的天數、期間與哪些選股,「首次」表示前 30 天沒被選過。</p>
     <p><strong>狀態欄的籌碼:</strong>取自桌面「籌碼選股」最新一週的結果(集保股權分散,每週更新);大戶增加記「大戶買」(紅字)、散戶增加記「散戶買」(綠字),未入選則不顯示。</p>
     <p><strong>注意事項規則:</strong>指數單日漲跌 ≥2%、下跌家數 ≥ 上漲 3 倍、指數在月線下;三大法人或外資單日買賣超 ≥300 億;融資餘額單日減 ≥2% 或增 ≥1%;選股個股跌破停損參考、跌到月線下、重挫 ≥5%,量比 ≥3。</p>
     <p><strong>三大法人:</strong>買賣超=買進金額−賣出金額,單位億元。外資不含外資自營商(已計入自營商),與官方合計的算法相同。</p>
@@ -710,12 +715,12 @@ const pastText = p => p ? `${p.days} 天<br><small class="muted">${mdDay(p.first
 function pickTable(g) {
   if (!g.rows.length) return '<p class="note">今天沒有符合的個股</p>';
   return `<div class="panel"><table><thead><tr><th class="left">代號</th><th class="left">名稱</th><th class="left">市場</th>
-      <th class="left edge">今日入選</th><th class="left">前 30 天入選</th>
+      <th>評分</th><th class="left edge">今日入選</th><th class="left">前 30 天入選</th>
       <th class="edge">收盤</th><th>漲跌</th><th>漲跌%</th><th>成交量(張)</th><th>量比</th>
       <th class="edge">參考進場區</th><th class="left">狀態</th><th class="left">融資券</th></tr></thead><tbody>
       ${g.rows.map(r => `<tr>
         <td class="left">${esc(r.code)}</td><td class="left">${stockLink(r)}</td><td class="left muted">${esc(r.market || '')}</td>
-        <td class="left edge">${r.by.length >= 2 ? `<b>${r.by.length} 支</b> ` : ''}${r.by.map(esc).join('、')}</td><td class="left">${pastText(r.past)}</td>
+        <td><b>${r.score ?? ''}</b></td><td class="left edge">${r.tag ? esc(r.tag) + (r.by.length ? '・' : '') : ''}${r.by.length >= 2 ? `<b>${r.by.length} 支</b> ` : ''}${r.by.map(esc).join('、')}</td><td class="left">${pastText(r.past)}</td>
         ${r.missing ? '<td colspan="8" class="left muted edge">今日查無行情</td>' : `<td class="edge">${dec(r.close)}</td><td>${signedDec(r.chg)}</td><td>${pct(r.pct)}</td><td>${fmt(r.vol)}</td><td>${ratio(r.vol_ratio)}</td>
         <td class="edge">${levelText(r.lv)}</td><td class="left">${[chipText(r.chip), esc(r.lv?.status || '')].filter(Boolean).join(' · ')}</td><td class="left">${esc(r.streak || '')}</td>`}</tr>`).join('')}
     </tbody></table></div>`;
@@ -724,7 +729,7 @@ function pickTable(g) {
 // 今日選股:各多方選股今天選出幾檔;明細在「重疊」「再度入選」兩張表
 function renderPicks(p) {
   const ok = p && p.kind === 'screeners';
-  ['pickSec', 'bullSec', 'bearSec'].forEach(id => { $(id).hidden = !ok; });
+  ['pickSec', 'bullSec', 'bearSec', 'turnSec'].forEach(id => { $(id).hidden = !ok; });
   if (!ok) return;
   const g = k => p.groups.find(x => x.key === k);
   $('picks').innerHTML = `<p class="sub">各多方選股今天選出的檔數(不含空方選股)。同一檔出現在 2 支以上列入「重疊」;只出現在 1 支、但前 ${p.lookback} 天內也被選過的列入「再度入選」。</p>
@@ -732,6 +737,7 @@ function renderPicks(p) {
     <li class="sum"><span>重疊</span> <b>${g('overlap').rows.length}</b></li><li class="sum"><span>再度入選</span> <b>${g('repeat').rows.length}</b></li></ul>`;
   $('bullPicks').innerHTML = pickTable(g('overlap'));
   $('bearPicks').innerHTML = pickTable(g('repeat'));
+  $('turnPicks').innerHTML = g('turn') ? `<p class="note">轉強觀察(突破前高＋量增入列、回踩甜蜜點才是買點):🟢 今日回踩=已觸發買點;其餘為觀察中,評分 0 表示尚未入選任何選股。</p>` + pickTable(g('turn')) : '';
 }
 
 // data/ 內的網頁自帶資料,不需要本機伺服器
