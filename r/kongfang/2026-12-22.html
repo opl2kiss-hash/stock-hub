@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded",function(){bar();fit();new Mutation
 </script>
 <!--/MOBILEFIT-->
 <meta charset="utf-8">
-<title>多方選股 v1｜台股｜2026-12-11 18:28</title>
+<title>空方選股 v1｜台股｜2026-12-22 18:27</title>
 <style>
 /* ── 全域 ── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -121,19 +121,18 @@ button { background: #21262d; color: #e6edf3; border: 1px solid #30363d;
 button:hover { background: #30363d; }
 button.primary { background: #238636; border-color: #238636; }
 </style>
-<script>if(location.protocol==='file:'){var s=document.createElement('script');s.src='http://127.0.0.1:8765/api/ping.js';s.onload=function(){location.replace('http://127.0.0.1:8765/'+'duofang/'+location.pathname.split('/').pop())};document.head.appendChild(s);}</script>
 </head>
 <body>
 
 <!-- ── 頁頂：標題 + Tab 切換 ── -->
 <div class="page-top">
-  <h1>📊 多方選股 v1 + 即時監控</h1><!--DAYPICK--><label class="day-pick" style="font-size:13px;color:#8b949e;white-space:nowrap">📅 歷史日期 <select style="background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:5px 8px;font-size:13px" onchange="goDay(this.value)"><option value="2026-12-21">2026-12-21</option><option value="2026-12-18">2026-12-18</option><option value="2026-12-17">2026-12-17</option><option value="2026-12-16">2026-12-16</option><option value="2026-12-15">2026-12-15</option><option value="2026-12-14">2026-12-14</option><option value="2026-12-11" selected>2026-12-11</option><option value="2026-12-10">2026-12-10</option><option value="2026-12-09">2026-12-09</option><option value="2026-12-08">2026-12-08</option><option value="2026-12-07">2026-12-07</option><option value="2026-12-04">2026-12-04</option><option value="2026-12-03">2026-12-03</option><option value="2026-12-02">2026-12-02</option><option value="2026-12-01">2026-12-01</option><option value="2026-11-30">2026-11-30</option><option value="2026-11-27">2026-11-27</option><option value="2026-11-26">2026-11-26</option><option value="2026-11-25">2026-11-25</option><option value="2026-11-24">2026-11-24</option><option value="2026-11-23">2026-11-23</option></select></label><script>function goDay(d){if(!d)return;var n=location.pathname.split("/").pop();location.href=(/^\d{8}\.html$/.test(n)?d.replace(/-/g,""):d)+".html"}(function(){if(location.protocol==="file:"||location.hostname==="127.0.0.1")return;fetch("reports.json").then(function(r){return r.ok?r.json():null}).then(function(a){if(!a)return;var ok={};a.forEach(function(x){ok[String(x).replace(/-/g,"")]=1});document.querySelectorAll(".day-pick option").forEach(function(o){if(!ok[o.value.replace(/-/g,"")]&&!o.selected)o.remove()})}).catch(function(){})})()</script><!--/DAYPICK-->
+  <h1>📊 空方選股 v1 + 即時監控</h1><!--DAYPICK--><label class="day-pick" style="font-size:13px;color:#8b949e;white-space:nowrap">📅 歷史日期 <select style="background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:5px 8px;font-size:13px" onchange="goDay(this.value)"><option value="2026-12-22" selected>2026-12-22</option><option value="2026-12-21">2026-12-21</option><option value="2026-12-18">2026-12-18</option><option value="2026-12-17">2026-12-17</option><option value="2026-12-16">2026-12-16</option><option value="2026-12-15">2026-12-15</option><option value="2026-12-14">2026-12-14</option><option value="2026-12-11">2026-12-11</option><option value="2026-12-10">2026-12-10</option><option value="2026-12-09">2026-12-09</option><option value="2026-12-08">2026-12-08</option><option value="2026-12-07">2026-12-07</option><option value="2026-12-04">2026-12-04</option><option value="2026-12-03">2026-12-03</option><option value="2026-12-02">2026-12-02</option><option value="2026-12-01">2026-12-01</option><option value="2026-11-30">2026-11-30</option><option value="2026-11-27">2026-11-27</option><option value="2026-11-26">2026-11-26</option><option value="2026-11-25">2026-11-25</option><option value="2026-11-24">2026-11-24</option><option value="2026-11-23">2026-11-23</option></select></label><script>function goDay(d){if(!d)return;var n=location.pathname.split("/").pop();location.href=(/^\d{8}\.html$/.test(n)?d.replace(/-/g,""):d)+".html"}(function(){if(location.protocol==="file:"||location.hostname==="127.0.0.1")return;fetch("reports.json").then(function(r){return r.ok?r.json():null}).then(function(a){if(!a)return;var ok={};a.forEach(function(x){ok[String(x).replace(/-/g,"")]=1});document.querySelectorAll(".day-pick option").forEach(function(o){if(!ok[o.value.replace(/-/g,"")]&&!o.selected)o.remove()})}).catch(function(){})})()</script><!--/DAYPICK-->
   <div class="tab-btns">
     <button class="tab-btn" data-tab="monitor" onclick="switchTab('monitor')">📈 即時監控</button>
     <button class="tab-btn" data-tab="screen"  onclick="switchTab('screen')">📋 選股結果</button>
   </div>
   <div class="kind-btns">
-    <button class="kind-btn active" data-kind="個股" onclick="switchKind('個股')">個股<b>3</b></button>
+    <button class="kind-btn active" data-kind="個股" onclick="switchKind('個股')">個股<b>7</b></button>
     <button class="kind-btn" data-kind="ETF" onclick="switchKind('ETF')">ETF<b>0</b></button>
   </div>
   <span style="color:#8b949e;font-size:12px;">盤前開啟自動帶入 A/B 級個股並即時更新</span>
@@ -156,7 +155,7 @@ button.primary { background: #238636; border-color: #238636; }
       <option value="15">15秒</option><option value="30">30秒</option>
     </select>
     <span style="color:#8b949e;font-size:12px;" id="lastUpdate"></span>
-    <span style="color:#8b949e;font-size:12px;">資料日 2026/12/11 ｜ 產出 2026-12-11 18:28 ｜ 掃描 2303/2374 檔</span>
+    <span style="color:#8b949e;font-size:12px;">資料日 2026/12/22 ｜ 產出 2026-12-22 18:27 ｜ 掃描 2304/2383 檔</span>
   </div>
   <div class="mon-stats">
     <span>監控: <strong id="stCount">0</strong></span>
@@ -192,20 +191,25 @@ button.primary { background: #238636; border-color: #238636; }
 <div id="tab-screen" class="tab-panel">
   <div style="padding:20px 16px 0">
   <div class="meta">
-    已上穿 = 近5日 MA17 上穿 MA95、成交量≥1000張、收盤距 MA17 上下 5% 內｜
-    低檔起漲 = 站上雙均線、MA17 上彎、突破前20日高、漲≥5%、收盤在高低區間70%以上、量≥前20日均量3倍且≥300張、距 MA17 ≤13%｜
-    核心分（max 12）= 多頭排列×3 + MA17上彎×1 + MA95×1 + CCI×2 + CCI金叉×2 + MACD×2 + 量能×1｜
-    位置分 = 距MA17真正加減分（甜蜜區+2 ～ 過熱-3）｜
-    風險扣分 = 量能差/過熱（最多-2）｜
+    死叉壓回 = MA17 下彎且在 MA95 上方 8%～下方 5%（即將或剛死叉）、當日最高價觸及 MA95（3% 內）但收盤未站上且距 MA95 8% 內、成交量≥1000張｜
+    跌破MA95 = 未死叉、MA17 下彎、近5日曾收在 MA95 上、近3日最高價觸及 MA95（3% 內）但今日收盤站不回且距 MA95 8% 內、成交量≥1000張｜
+    反彈壓MA17 = MA17 仍在 MA95 上、MA17 連3日下彎、前10日內曾收在 MA17 下方5%以上、當日最高價觸及 MA17（1% 內）、收盤不高於 MA17 1.5%、前3日沒碰過 MA17、成交量≥1000張｜
+    轉弱破大量低 = MA17 仍在 MA95 上、站上 MA17 10日後首次收破 → 5日內反彈碰 MA17（1% 內）收不上 → 3日內收盤跌破前10日最大量K低點且在 MA17 下、成交量≥1000張｜
+    高檔起跌 = 跌破雙均線、MA17 下彎、跌破前20日低、跌≥5%、收盤在高低區間30%以下、量≥前20日均量3倍且≥300張、距 MA17 ≤13%｜
+    核心分（max 12）= 均線轉空×3 + MA17下彎×1 + MA95×1 + CCI×2（已在0軸下×1）+ CCI死叉×2（已在訊號線下×1）+ MACD×2（死叉中且綠柱放大×2、死叉中或柱轉弱×1）+ 量能×1｜
+    位置分 = 距上方最近均線壓力加減分（甜蜜區+2 ～ 過度追空-3）｜觸發分含「觸MA95壓回」+1、「跌破大量低點」+2（6～60日前最大量K的低點，前5日內還在其上）、「反彈壓MA17」+1、「轉弱破大量低」+1｜
+    加分項（所有入選股）：回測下彎MA17未站上（近5日由下反彈碰下彎的 MA17 收不上）+1、轉弱破大量低時碰的是下彎 MA17 再 +1、均線乖離 MA17 高於 MA95 >30% +2；破線、破近10日大量低只標註不加分（依 2023/11～2026/11 回測）｜
+    停損價 = MA17，收盤站上就出場｜
+    風險扣分 = 量能差/超賣（最多-2）｜
     換手率% = 當日成交股數 ÷ 流通股數 × 100（&gt;10% 紅字＝異常熱絡）｜
     <strong style="color:#58a6ff">點名稱開玩股網技術分析</strong>
   </div>
   <div class="stat-bar" data-kind="個股">
-    <div class="stat"><div class="val">3</div>入選總數</div>
-    <div class="stat"><div class="val" style="color:#16a34a">0</div>A 級</div>
-    <div class="stat"><div class="val" style="color:#2563eb">0</div>B 級</div>
-    <div class="stat"><div class="val" style="color:#d97706">0</div>C 級</div>
-    <div class="stat"><div class="val" style="color:#6b7280">3</div>觀察</div>
+    <div class="stat"><div class="val">7</div>入選總數</div>
+    <div class="stat"><div class="val" style="color:#16a34a">3</div>A 級</div>
+    <div class="stat"><div class="val" style="color:#2563eb">2</div>B 級</div>
+    <div class="stat"><div class="val" style="color:#d97706">1</div>C 級</div>
+    <div class="stat"><div class="val" style="color:#6b7280">1</div>觀察</div>
   </div>
   <div class="stat-bar" data-kind="ETF">
     <div class="stat"><div class="val">0</div>入選總數</div>
@@ -221,12 +225,16 @@ button.primary { background: #238636; border-color: #238636; }
   </div>
   <div class="tbl-wrap" style="padding:0 16px 20px">
   <table id="main-table">
-  <thead><tr><th onclick="sortTable(this)">訊號類型<span class="arrow">⇅</span></th><th onclick="sortTable(this)">等級<span class="arrow">⇅</span></th><th onclick="sortTable(this)">總分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">核心分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">觸發分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">位置分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">風險扣分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">代號<span class="arrow">⇅</span></th><th onclick="sortTable(this)">名稱<span class="arrow">⇅</span></th><th onclick="sortTable(this)">市場<span class="arrow">⇅</span></th><th onclick="sortTable(this)">產業<span class="arrow">⇅</span></th><th onclick="sortTable(this)">資料日期<span class="arrow">⇅</span></th><th onclick="sortTable(this)">收盤價<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA17<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA95<span class="arrow">⇅</span></th><th onclick="sortTable(this)">距MA17%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">位置說明<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA17-MA95距離%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">上穿距今(日)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">CCI<span class="arrow">⇅</span></th><th onclick="sortTable(this)">CCI區間<span class="arrow">⇅</span></th><th onclick="sortTable(this)">DIF<span class="arrow">⇅</span></th><th onclick="sortTable(this)">DEA<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MACD柱<span class="arrow">⇅</span></th><th onclick="sortTable(this)">成交量(張)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">換手率%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">量比(5日)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">量比狀態<span class="arrow">⇅</span></th><th onclick="sortTable(this)">訊號摘要<span class="arrow">⇅</span></th><th onclick="sortTable(this)">風險提醒<span class="arrow">⇅</span></th></tr></thead>
+  <thead><tr><th onclick="sortTable(this)">訊號類型<span class="arrow">⇅</span></th><th onclick="sortTable(this)">等級<span class="arrow">⇅</span></th><th onclick="sortTable(this)">總分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">核心分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">觸發分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">位置分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">風險扣分<span class="arrow">⇅</span></th><th onclick="sortTable(this)">代號<span class="arrow">⇅</span></th><th onclick="sortTable(this)">名稱<span class="arrow">⇅</span></th><th onclick="sortTable(this)">市場<span class="arrow">⇅</span></th><th onclick="sortTable(this)">產業<span class="arrow">⇅</span></th><th onclick="sortTable(this)">資料日期<span class="arrow">⇅</span></th><th onclick="sortTable(this)">收盤價<span class="arrow">⇅</span></th><th onclick="sortTable(this)">停損價<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA17<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA95<span class="arrow">⇅</span></th><th onclick="sortTable(this)">距MA17%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">距MA95%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">當日高距MA95%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">大量K(日期/低點)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">距大量低點%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">位置說明<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MA17-MA95距離%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">死叉距今(日)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">CCI<span class="arrow">⇅</span></th><th onclick="sortTable(this)">CCI區間<span class="arrow">⇅</span></th><th onclick="sortTable(this)">DIF<span class="arrow">⇅</span></th><th onclick="sortTable(this)">DEA<span class="arrow">⇅</span></th><th onclick="sortTable(this)">MACD柱<span class="arrow">⇅</span></th><th onclick="sortTable(this)">成交量(張)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">換手率%<span class="arrow">⇅</span></th><th onclick="sortTable(this)">量比(5日)<span class="arrow">⇅</span></th><th onclick="sortTable(this)">量比狀態<span class="arrow">⇅</span></th><th onclick="sortTable(this)">訊號摘要<span class="arrow">⇅</span></th><th onclick="sortTable(this)">風險提醒<span class="arrow">⇅</span></th></tr></thead>
   <tbody id="tbody">
-<tr class="row-w" data-kind="個股"><td>低檔起漲</td><td><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:12px;">觀察</span></td><td>5</td><td>5</td><td>2</td><td><span style="color:#fbbf24;">-1</span></td><td><span style="color:#f87171;">-1</span></td><td>6183</td><td><a href="https://www.wantgoo.com/stock/6183/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 關貿 技術分析">關貿</a></td><td>上市</td><td>資訊服務業</td><td>2026/12/11</td><td>99.7</td><td>89.71</td><td>90.33</td><td>+11.14%</td><td>開始偏追高</td><td>-0.69%</td><td>-</td><td>285.2</td><td>超買</td><td>1.0888</td><td>0.1661</td><td>1.8453</td><td>912</td><td>0.61%</td><td>17.69</td><td>🔥極度放量</td><td>低檔起漲、MA17上彎、MA95走平上彎、CCI金叉、MACD柱放大、收盤接近高點、量比強(17.69)</td><td>未站穩多頭排列、量能趨勢不佳、CCI過熱、成交量未達1000張</td></tr>
-<tr class="row-w" data-kind="個股"><td>已上穿</td><td><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:12px;">觀察</span></td><td>7</td><td>6</td><td>0</td><td><span style="color:#86efac;">+1</span></td><td><span style="color:#8b949e;">0</span></td><td>2548</td><td><a href="https://www.wantgoo.com/stock/2548/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 華固 技術分析">華固</a></td><td>上市</td><td>建材營造業</td><td>2026/12/11</td><td>99.2</td><td>94.96</td><td>93.98</td><td>+4.47%</td><td>距MA17可接受</td><td>+1.04%</td><td>3</td><td>109.2</td><td>超買</td><td>1.9171</td><td>1.2345</td><td>1.3652</td><td>1442</td><td>0.43%</td><td>0.64</td><td>↓縮量</td><td>MA17上穿MA95(3日前)、多頭排列、MA17上彎、MA95走平上彎、5日均量大於20日均量</td><td>-</td></tr>
-<tr class="row-w" data-kind="個股"><td>已上穿</td><td><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:12px;">觀察</span></td><td>6</td><td>5</td><td>0</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#f87171;">-1</span></td><td>1808</td><td><a href="https://www.wantgoo.com/stock/1808/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 潤隆 技術分析">潤隆</a></td><td>上市</td><td>建材營造業</td><td>2026/12/11</td><td>40.45</td><td>39.86</td><td>39.01</td><td>+1.48%</td><td>貼近MA17甜蜜區</td><td>+2.18%</td><td>3</td><td>52.1</td><td>偏多</td><td>1.087</td><td>0.64</td><td>0.894</td><td>1273</td><td>0.18%</td><td>0.51</td><td>↓縮量</td><td>MA17上穿MA95(3日前)、多頭排列、MA17上彎、MA95走平上彎</td><td>量能趨勢不佳</td></tr>
-<tr class="row-w" data-kind="ETF"><td colspan="30" style="text-align:center;color:#8b949e;padding:18px">今日無符合條件的ETF</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>16</td><td>11</td><td>3</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>2474</td><td><a href="https://www.wantgoo.com/stock/2474/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 可成 技術分析">可成</a></td><td>上市</td><td>其他電子業</td><td>2026/12/22</td><td>193.5</td><td>198.76</td><td>198.76</td><td>199.93</td><td>-2.65%</td><td>-3.22%</td><td>-1.72%</td><td>11/24 / 199.5</td><td>-3.01%</td><td>貼近均線壓力甜蜜區</td><td>-0.59%</td><td>2</td><td>-151.2</td><td>超賣</td><td>-0.163</td><td>0.8297</td><td>-1.9853</td><td>1988</td><td>0.41%</td><td>0.68</td><td>↓縮量</td><td>MA17下穿MA95(2日前)、空頭排列、MA17下彎、CCI下穿0軸、CCI死叉、MACD死叉中且綠柱放大、5日均量大於20日均量、觸MA95壓回、跌破大量低點(11/24)、破線</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>16</td><td>11</td><td>3</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>2633</td><td><a href="https://www.wantgoo.com/stock/2633/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 台灣高鐵 技術分析">台灣高鐵</a></td><td>上市</td><td>航運業</td><td>2026/12/22</td><td>25.05</td><td>25.17</td><td>25.17</td><td>25.77</td><td>-0.48%</td><td>-2.79%</td><td>-1.82%</td><td>11/27 / 24.95</td><td>+0.40%</td><td>貼近均線壓力甜蜜區</td><td>-2.33%</td><td>-</td><td>-42.1</td><td>偏空</td><td>-0.1184</td><td>-0.1305</td><td>0.0243</td><td>3562</td><td>0.06%</td><td>0.65</td><td>↓縮量</td><td>空頭排列、MA17下彎、MA95走平下彎、CCI下穿0軸、CCI死叉、MACD柱轉弱、5日均量大於20日均量、收盤接近低點、觸MA95壓回、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-a" data-kind="個股"><td>死叉壓回</td><td><span style="background:#16a34a;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">A</span></td><td>16</td><td>9</td><td>5</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>4904</td><td><a href="https://www.wantgoo.com/stock/4904/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 遠傳 技術分析">遠傳</a></td><td>上市</td><td>通信網路業</td><td>2026/12/22</td><td>102.5</td><td>104.24</td><td>104.24</td><td>105.63</td><td>-1.67%</td><td>-2.96%</td><td>-1.07%</td><td>11/09 / 106</td><td>-3.30%</td><td>貼近均線壓力甜蜜區</td><td>-1.32%</td><td>-</td><td>-76.4</td><td>偏空</td><td>-0.8997</td><td>-0.8538</td><td>-0.0917</td><td>7070</td><td>0.20%</td><td>0.90</td><td>→正常</td><td>空頭排列、MA17下彎、CCI在0軸下、CCI在訊號線下、MACD死叉、5日均量大於20日均量、收盤接近低點、觸MA95壓回、跌破大量低點(11/09)、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>13</td><td>8</td><td>3</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#8b949e;">0</span></td><td>9904</td><td><a href="https://www.wantgoo.com/stock/9904/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 寶成 技術分析">寶成</a></td><td>上市</td><td>運動休閒</td><td>2026/12/22</td><td>24.2</td><td>24.46</td><td>24.46</td><td>24.96</td><td>-1.06%</td><td>-3.04%</td><td>-1.64%</td><td>11/16 / 26.5</td><td>-8.68%</td><td>貼近均線壓力甜蜜區</td><td>-2.00%</td><td>-</td><td>-57.7</td><td>偏空</td><td>-0.3336</td><td>-0.3137</td><td>-0.0397</td><td>8623</td><td>0.29%</td><td>0.82</td><td>→正常</td><td>空頭排列、MA17下彎、MA95走平下彎、CCI在0軸下、MACD死叉中、5日均量大於20日均量、收盤接近低點、觸MA95壓回、回測下彎MA17未站上+1</td><td>-</td></tr>
+<tr class="row-b" data-kind="個股"><td>死叉壓回</td><td><span style="background:#2563eb;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">B</span></td><td>13</td><td>11</td><td>2</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#8b949e;">0</span></td><td>2221</td><td><a href="https://www.wantgoo.com/stock/2221/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 大甲 技術分析">大甲</a></td><td>上櫃</td><td>其他業</td><td>2026/12/22</td><td>112.0</td><td>125.41</td><td>125.41</td><td>118.25</td><td>-10.69%</td><td>-5.29%</td><td>+3.17%</td><td>10/30 / 148.5</td><td>-24.58%</td><td>距均線壓力中性</td><td>+6.05%</td><td>-</td><td>-114.0</td><td>超賣</td><td>-2.6201</td><td>-2.5187</td><td>-0.2028</td><td>2553</td><td><span style="color:#fbbf24;">6.03%</span></td><td>0.34</td><td>↓縮量</td><td>即將死叉、MA17下彎、CCI下穿0軸、CCI死叉、MACD死叉、5日均量大於20日均量、收盤接近低點、觸MA95壓回、破近10日大量低(114)</td><td>-</td></tr>
+<tr class="row-c" data-kind="個股"><td>死叉壓回</td><td><span style="background:#d97706;color:#fff;padding:2px 10px;border-radius:12px;font-weight:bold;">C</span></td><td>10</td><td>6</td><td>3</td><td><span style="color:#4ade80;font-weight:bold;">+2</span></td><td><span style="color:#f87171;">-1</span></td><td>2465</td><td><a href="https://www.wantgoo.com/stock/2465/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 麗臺 技術分析">麗臺</a></td><td>上市</td><td>電腦及週邊設備業</td><td>2026/12/22</td><td>101.0</td><td>110.17</td><td>110.17</td><td>102.75</td><td>-8.32%</td><td>-1.70%</td><td>+8.03%</td><td>11/05 / 118</td><td>-14.41%</td><td>貼近均線壓力甜蜜區</td><td>+7.22%</td><td>-</td><td>-48.5</td><td>偏空</td><td>-4.6819</td><td>-3.8311</td><td>-1.7017</td><td>8414</td><td><span style="color:#fbbf24;">8.09%</span></td><td>1.02</td><td>→正常</td><td>即將死叉、MA17下彎、CCI在0軸下、MACD死叉中、收盤接近低點、觸MA95壓回、破近10日大量低(105)、回測下彎MA17未站上+1</td><td>量能趨勢不佳</td></tr>
+<tr class="row-w" data-kind="個股"><td>跌破MA95</td><td><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:12px;">觀察</span></td><td>7</td><td>6</td><td>2</td><td><span style="color:#8b949e;">0</span></td><td><span style="color:#f87171;">-1</span></td><td>1569</td><td><a href="https://www.wantgoo.com/stock/1569/technical-chart" target="_blank" style="color:#58a6ff;text-decoration:none;font-weight:bold;" title="玩股網 濱川 技術分析">濱川</a></td><td>上櫃</td><td>電腦及週邊設備業</td><td>2026/12/22</td><td>62.7</td><td>73.12</td><td>73.12</td><td>66.67</td><td>-14.25%</td><td>-5.95%</td><td>-2.20%</td><td>10/28 / 93</td><td>-32.58%</td><td>距均線壓力中性</td><td>+9.67%</td><td>-</td><td>-90.3</td><td>偏空</td><td>-4.7105</td><td>-3.5292</td><td>-2.3625</td><td>1419</td><td>0.98%</td><td>0.45</td><td>↓縮量</td><td>跌破MA95、MA17下彎、CCI在0軸下、MACD死叉中、收盤接近低點、觸MA95壓回</td><td>量能趨勢不佳</td></tr>
+<tr class="row-w" data-kind="ETF"><td colspan="35" style="text-align:center;color:#8b949e;padding:18px">今日無符合條件的ETF</td></tr>
 
   </tbody>
   </table>
@@ -239,7 +247,7 @@ button.primary { background: #238636; border-color: #238636; }
 // ════════════════════════════════════════════════════
 //  嵌入盤後選股資料（由 Python 產生）
 // ════════════════════════════════════════════════════
-const SCREEN_DATA = [{"id": "6183", "name": "關貿", "market": "tse", "kind": "個股", "grade": "觀察", "score": 5, "breakout": true, "close": 99.7, "volK": 912, "vr5": 17.69, "ma17": 89.71, "ma95": 90.33, "s16": 1435.5, "s94": 8493.923473339604, "shares": 149508197}, {"id": "2548", "name": "華固", "market": "tse", "kind": "個股", "grade": "觀察", "score": 7, "breakout": false, "close": 99.2, "volK": 1442, "vr5": 0.64, "ma17": 94.96, "ma95": 93.98, "s16": 1521.8, "s94": 8828.400000000001, "shares": 335348837}, {"id": "1808", "name": "潤隆", "market": "tse", "kind": "個股", "grade": "觀察", "score": 6, "breakout": false, "close": 40.45, "volK": 1273, "vr5": 0.51, "ma17": 39.86, "ma95": 39.01, "s16": 640.9499999999999, "s94": 3669.163459014893, "shares": 707222222}];
+const SCREEN_DATA = [{"id": "2474", "name": "可成", "market": "tse", "kind": "個股", "grade": "A", "score": 16, "breakdown": false, "ma17r": false, "weakb": false, "close": 193.5, "volK": 1988, "vr5": 0.68, "ma17": 198.76, "ma95": 199.93, "s16": 3180.0, "s94": 18812.0, "shares": 484878049}, {"id": "2633", "name": "台灣高鐵", "market": "tse", "kind": "個股", "grade": "A", "score": 16, "breakdown": false, "ma17r": false, "weakb": false, "close": 25.05, "volK": 3562, "vr5": 0.65, "ma17": 25.17, "ma95": 25.77, "s16": 402.6, "s94": 2422.1, "shares": 5936666667}, {"id": "4904", "name": "遠傳", "market": "tse", "kind": "個股", "grade": "A", "score": 16, "breakdown": false, "ma17r": false, "weakb": false, "close": 102.5, "volK": 7070, "vr5": 0.9, "ma17": 104.24, "ma95": 105.63, "s16": 1667.0, "s94": 9933.5, "shares": 3535000000}, {"id": "9904", "name": "寶成", "market": "tse", "kind": "個股", "grade": "B", "score": 13, "breakdown": false, "ma17r": false, "weakb": false, "close": 24.2, "volK": 8623, "vr5": 0.82, "ma17": 24.46, "ma95": 24.96, "s16": 390.79999999999995, "s94": 2348.2000000000003, "shares": 2973448276}, {"id": "2221", "name": "大甲", "market": "otc", "kind": "個股", "grade": "B", "score": 13, "breakdown": false, "ma17r": false, "weakb": false, "close": 112.0, "volK": 2553, "vr5": 0.34, "ma17": 125.41, "ma95": 118.25, "s16": 2011.0, "s94": 11189.15, "shares": 42338308}, {"id": "2465", "name": "麗臺", "market": "tse", "kind": "個股", "grade": "C", "score": 10, "breakdown": false, "ma17r": false, "weakb": false, "close": 101.0, "volK": 8414, "vr5": 1.02, "ma17": 110.17, "ma95": 102.75, "s16": 1751.9, "s94": 9675.599999999999, "shares": 104004944}, {"id": "1569", "name": "濱川", "market": "otc", "kind": "個股", "grade": "觀察", "score": 7, "breakdown": false, "ma17r": false, "weakb": false, "close": 62.7, "volK": 1419, "vr5": 0.45, "ma17": 73.12, "ma95": 66.67, "s16": 1161.3000000000002, "s94": 6291.050000000001, "shares": 144795918}];
 
 // 個股 / ETF 切換：選股結果與即時監控都只顯示目前類別
 let currentKind = '個股';
@@ -325,7 +333,7 @@ let watchlist = buildWatchlist();
 
 function buildWatchlist() {
   return SCREEN_DATA.filter(s => (s.kind || '個股') === currentKind)
-    .filter(s => s.breakout || activeGrades.has(s.grade))
+    .filter(s => s.breakdown || s.ma17r || s.weakb || activeGrades.has(s.grade))
     .map(s => ({ id: s.id, name: s.name, market: s.market,
                  screenGrade: s.grade, screenScore: s.score,
                  close: s.close, volK: s.volK, vr5: s.vr5,
@@ -504,7 +512,7 @@ async function fetchOne(id, preQ) {
     const chgPct = prev > 0 ? ((price - prev) / prev) * 100 : 0;
     const vwap   = (high + low + price) / 3;
     const vwapGap   = vwap > 0 ? ((price - vwap) / vwap) * 100 : 0;
-    const dayHighGap = high > 0 ? ((price - high) / high) * 100 : 0;
+    const dayLowGap = low > 0 ? ((price - low) / low) * 100 : 0;
 
     // 量比
     let vr = null;
@@ -527,12 +535,12 @@ async function fetchOne(id, preQ) {
     const shares = sharesCache[id];
     if (shares && shares > 0 && vol > 0) turnover = (vol * 1000 / shares) * 100;
 
-    const { score, grade, signals } = scoreIntraday(chgPct, vr, vwapGap, dayHighGap);
+    const { score, grade, signals } = scoreIntraday(chgPct, vr, vwapGap, dayLowGap);
     const ma17Now = s.s16 != null ? (s.s16 + price) / 17 : s.ma17;
     const ma95Now = s.s94 != null ? (s.s94 + price) / 95 : s.ma95;
     const ma17Gap = ma17Now > 0 ? (price / ma17Now - 1) * 100 : null;
     const ma95Gap = ma95Now > 0 ? (price / ma95Now - 1) * 100 : null;
-    lastData[id] = { price, chgPct, volK: vol, vr, turnover, vwapGap, dayHighGap, ma17Gap, ma95Gap, score, grade, signals, _stale: !!q._stale, _errMsg: q._stale ? '報價暫未更新' : '' };
+    lastData[id] = { price, chgPct, volK: vol, vr, turnover, vwapGap, dayLowGap, ma17Gap, ma95Gap, score, grade, signals, _stale: !!q._stale, _errMsg: q._stale ? '報價暫未更新' : '' };
     lastSuccessTime[id] = Date.now();
     if (q.n) s.name = q.n;
   } catch(e) {
@@ -559,19 +567,19 @@ function maGapCell(v) {
   return '<td style="color:' + color + ';font-weight:' + weight + '">' + (v >= 0 ? '+' : '') + v.toFixed(2) + '%</td>';
 }
 
-function scoreIntraday(chgPct, vr, vwapGap, dayHighGap) {
+function scoreIntraday(chgPct, vr, vwapGap, dayLowGap) {
   let score = 0; const signals = [];
-  if (chgPct >= 2 && chgPct <= 7) { score += 3; signals.push('漲2-7%'); }
-  else if (chgPct > 7) { score += 1; signals.push('⚠️過熱'); }
-  else if (chgPct >= 1) { score += 1; }
+  if (chgPct <= -2 && chgPct >= -7) { score += 3; signals.push('跌2-7%'); }
+  else if (chgPct < -7) { score += 1; signals.push('⚠️跌深'); }
+  else if (chgPct <= -1) { score += 1; }
   if (vr != null) {
     if (vr >= 2) { score += 3; signals.push('爆量' + vr.toFixed(1) + 'x'); }
     else if (vr >= 1.5) { score += 2; signals.push('放量' + vr.toFixed(1) + 'x'); }
     else if (vr >= 1)  { score += 1; }
   }
-  if (vwapGap >= 0)  { score += 2; signals.push('站上VWAP'); } else { score -= 1; }
-  if (dayHighGap >= -0.5) { score += 2; signals.push('貼近日高'); }
-  else if (dayHighGap >= -1.5) { score += 1; }
+  if (vwapGap <= 0)  { score += 2; signals.push('跌破VWAP'); } else { score -= 1; }
+  if (dayLowGap <= 0.5) { score += 2; signals.push('貼近日低'); }
+  else if (dayLowGap <= 1.5) { score += 1; }
   let grade = '—';
   if (score >= 8) grade = 'A'; else if (score >= 5) grade = 'B'; else if (score >= 3) grade = 'C';
   return { score, grade, signals: signals.join('、') };
@@ -579,6 +587,12 @@ function scoreIntraday(chgPct, vr, vwapGap, dayHighGap) {
 
 function renderMon() {
   const tb = document.getElementById('mon-tbody');
+  if (watchlist.length === 0) {
+    tb.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:40px;color:#8b949e">' +
+      '目前載入的等級沒有個股（今日入選 ' + SCREEN_DATA.length + ' 檔）。可在上方加選 C／觀察後按「重新載入」，或到「選股結果」查看。</td></tr>';
+    ['stCount','stA','stB','stUp','stDown'].forEach(k => document.getElementById(k).textContent = 0);
+    return;
+  }
   const rows = watchlist.map(s => ({ ...s, ...(lastData[s.id] || {}) }));
   rows.sort((a, b) => {
     let va = a[sortKey], vb = b[sortKey];
@@ -594,7 +608,7 @@ function renderMon() {
     const volK    = r.volK     != null ? r.volK.toLocaleString() : '—';
     const vr      = r.vr       != null ? r.vr.toFixed(2)        : '—';
     const vwapGap = r.vwapGap  != null ? (r.vwapGap >= 0 ? '+' : '') + r.vwapGap.toFixed(2) + '%' : '—';
-    const dhGap   = r.dayHighGap != null ? r.dayHighGap.toFixed(2) + '%' : '—';
+    const dhGap   = r.dayLowGap != null ? '+' + r.dayLowGap.toFixed(2) + '%' : '—';
     const scoreTxt = r.score != null ? r.score : '—';
     let   toHtml  = '—';
     if (r.turnover != null) {
@@ -719,7 +733,7 @@ switchKind('個股', false);
 switchTab('monitor');
 </script>
 
-<!--SPARK--><script>(function(){var D={"1808":[[56,47,43,48,50,44,44,33,32,37,42,57,57,49,35,35,32,32,33,32,30,30,39,41,61,68,63,59,59,61,59,57,53,80,84,81,72,68,59,46,41,29,27,25,26,12,21,0,18,24,48,66,79,100,69,49,80,95,90,55],[46,47,47,48,49,50,51,50,48,47,46,46,46,46,46,45,44,42,41,41,40,38,38,38,40,42,43,44,44,45,45,46,47,50,53,56,58,61,62,63,63,61,59,56,55,52,49,46,44,42,40,39,39,41,41,40,42,45,49,50],[17,17,18,18,18,19,19,20,20,20,21,22,22,23,23,24,24,25,25,25,26,26,26,27,28,28,29,30,30,31,32,32,32,33,34,35,35,36,36,36,36,36,37,37,37,37,37,37,37,37,38,38,39,40,41,41,42,43,43,44]],"2548":[[38,28,30,43,65,44,48,42,40,32,28,29,35,27,25,25,29,32,24,25,25,28,30,34,35,34,23,29,31,18,20,19,18,42,27,30,42,50,55,55,56,52,45,35,3,0,38,14,41,44,50,52,55,62,78,75,85,92,100,86],[52,49,47,46,46,45,45,45,45,45,44,43,42,41,39,37,36,35,35,35,34,32,31,30,30,29,29,29,29,28,27,27,27,27,27,28,29,30,32,33,34,35,36,37,35,33,35,34,35,37,37,39,40,42,43,44,46,48,51,54],[89,88,86,85,84,83,81,80,78,77,75,73,72,70,69,67,66,64,63,62,60,59,58,57,57,57,56,56,55,54,54,53,52,52,51,50,50,50,50,50,50,49,49,49,48,47,47,46,46,46,46,46,46,45,46,46,46,46,46,46]],"6183":[[50,42,42,41,44,46,42,43,44,38,47,50,46,44,46,44,44,45,46,46,48,43,28,42,38,42,44,44,46,44,40,44,35,35,31,26,28,25,31,34,23,30,31,32,17,0,20,9,28,28,27,25,22,34,48,45,42,44,40,100],[43,44,44,44,45,45,45,45,45,45,45,45,45,45,44,44,44,44,44,45,45,45,44,44,44,43,44,44,43,43,43,43,42,42,41,40,38,37,36,37,36,35,35,34,32,30,28,26,26,25,25,24,24,24,26,27,27,28,29,33],[24,25,25,25,25,25,25,26,26,26,26,26,27,27,27,27,28,28,28,28,29,29,29,29,29,30,30,30,31,31,32,32,32,32,33,33,33,33,33,33,34,34,34,34,34,34,34,34,34,35,35,35,35,35,35,36,36,36,36,37]]},NS="http://www.w3.org/2000/svg",bg=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).map(Number),light=(bg.length<4||bg[3]>0)&&bg[0]+bg[1]+bg[2]>400;
+<!--SPARK--><script>(function(){var D={"1569":[[28,30,31,26,28,33,37,39,43,39,46,59,64,56,55,55,56,70,68,83,90,79,78,72,75,73,58,54,68,83,100,96,87,70,65,60,46,33,32,43,43,49,47,60,65,60,74,67,52,53,55,47,34,24,25,25,31,33,29,27],[7,9,11,13,14,16,18,20,23,25,27,31,34,37,39,41,43,45,47,51,54,57,60,62,64,66,67,67,68,69,72,74,76,77,76,76,74,71,68,66,64,63,61,61,62,61,61,59,56,54,53,52,51,49,49,49,48,47,46,45],[0,0,0,1,1,1,1,2,2,3,3,3,4,5,5,6,6,7,7,8,9,10,11,11,12,13,13,14,15,16,17,18,19,19,20,21,21,22,22,22,23,23,24,24,25,26,27,27,28,29,29,30,30,31,31,32,32,33,33,33]],"2221":[[72,76,87,100,87,93,92,92,94,96,82,70,59,49,46,42,51,54,51,53,62,73,65,58,50,59,60,61,58,67,78,66,67,67,65,62,52,44,44,52,43,43,39,45,54,49,50,46,41,46,41,47,49,56,50,56,57,49,46,39],[33,37,41,46,49,54,58,62,66,70,74,76,78,78,78,77,76,75,73,71,69,68,67,65,62,60,58,57,56,56,58,59,61,62,62,63,63,62,60,59,59,58,57,56,56,55,54,52,51,49,48,47,46,46,47,47,48,48,48,48],[0,1,2,3,4,5,6,7,9,10,11,12,12,13,14,14,15,16,16,17,18,18,19,20,21,21,22,23,24,24,25,26,27,28,28,29,30,30,31,32,32,33,33,34,34,35,35,36,36,37,37,38,39,39,40,41,41,42,43,43]],"2465":[[8,8,11,10,13,13,10,10,8,4,1,8,3,1,4,0,0,6,17,14,25,37,24,36,38,52,45,37,51,66,82,100,98,83,78,66,49,34,38,51,37,43,34,47,52,48,63,52,42,50,38,29,16,6,3,13,24,37,32,23],[14,13,12,12,11,11,10,10,10,9,9,9,9,8,8,7,7,7,7,7,8,9,10,12,13,16,18,20,23,27,31,37,43,48,52,55,57,57,57,59,59,59,58,58,59,59,59,57,54,51,48,45,43,40,38,37,35,35,34,34],[2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,5,5,6,6,7,7,8,9,10,11,12,13,14,15,15,16,16,17,17,18,18,19,19,20,20,21,22,22,22,22,23,23,23,23,24,24,25]],"2474":[[100,90,86,90,94,92,92,88,61,47,43,41,51,45,49,41,43,47,51,57,61,51,37,39,16,12,12,0,6,16,27,16,45,57,59,59,55,37,37,88,67,57,63,61,47,61,63,61,59,59,59,76,67,67,75,94,65,33,33,39],[95,94,92,92,92,91,92,92,91,89,86,84,82,79,75,72,68,65,63,61,59,57,53,50,46,43,41,38,36,34,33,31,31,32,33,33,33,32,31,34,36,38,41,44,47,50,53,55,57,58,58,59,60,60,63,66,65,63,61,60],[60,60,61,62,63,64,65,66,67,68,68,69,68,69,69,68,66,64,63,62,61,60,60,60,59,59,58,58,57,57,56,56,56,56,56,56,56,56,55,56,56,56,56,57,57,57,58,58,58,59,59,59,60,60,61,62,63,64,64,64]],"2633":[[47,44,39,50,58,56,50,50,56,53,64,69,69,81,89,86,72,89,97,100,89,78,86,86,72,67,61,47,47,39,31,47,58,50,42,50,42,14,8,58,44,39,67,33,33,19,33,8,6,0,22,39,36,33,25,11,39,28,17,17],[68,66,63,61,60,59,58,57,56,55,54,55,55,55,57,59,61,63,66,70,72,73,75,77,79,79,80,79,77,76,73,70,69,67,65,62,58,54,50,48,46,44,44,42,41,40,39,38,36,32,31,30,30,29,30,30,29,28,26,24],[38,38,38,38,39,40,40,41,41,42,43,44,45,47,48,49,51,52,53,54,55,56,57,59,60,60,61,61,62,62,62,63,63,64,64,64,64,64,63,64,64,64,64,64,64,64,63,62,62,61,61,60,60,60,59,58,58,57,57,57]],"4904":[[34,34,27,20,30,37,34,27,37,37,34,48,51,86,90,83,79,79,100,93,79,86,93,90,83,93,83,79,37,34,51,51,62,58,55,58,51,16,16,44,20,27,23,30,13,16,13,16,30,27,34,30,30,44,48,23,16,20,20,13],[28,30,30,30,31,32,33,33,34,34,34,34,36,38,41,44,46,49,53,57,60,63,67,70,73,77,79,82,81,80,78,76,75,74,72,70,67,63,59,56,52,49,45,42,38,37,36,34,32,30,29,27,26,25,27,28,26,26,25,25],[0,1,2,2,3,4,5,6,7,8,9,10,12,13,15,16,17,19,20,21,22,23,24,24,25,26,26,26,26,27,27,27,28,28,29,29,30,30,30,31,31,32,33,33,34,34,34,34,34,35,35,35,35,35,35,35,35,34,34,35]],"9904":[[37,38,33,38,35,30,17,27,38,42,62,68,77,82,90,87,92,87,85,70,47,62,67,68,70,55,73,63,63,73,68,65,73,100,83,65,45,13,5,57,40,35,43,43,43,37,38,25,15,18,25,42,18,25,12,0,2,8,12,13],[25,26,26,26,27,27,26,26,28,30,33,36,39,42,46,49,52,55,58,60,61,62,65,68,70,71,73,73,73,73,72,70,70,70,70,69,67,65,62,61,60,58,57,55,54,52,50,48,45,42,37,35,32,31,31,30,27,25,24,22],[23,23,23,23,23,23,23,23,23,24,24,25,25,26,27,28,28,29,29,30,30,30,30,31,31,31,31,31,32,32,33,33,34,35,35,36,36,36,36,37,37,37,37,38,38,38,38,38,38,38,38,39,39,39,39,39,39,39,39,39]]},NS="http://www.w3.org/2000/svg",bg=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).map(Number),light=(bg.length<4||bg[3]>0)&&bg[0]+bg[1]+bg[2]>400;
 function svg(g){var s=document.createElementNS(NS,"svg"),W=104,H=30,n=g[0].length-1;
 s.setAttribute("width",W);s.setAttribute("height",H);s.setAttribute("viewBox","0 0 "+W+" "+H);s.setAttribute("class","mini-k");s.setAttribute("role","img");
 s.setAttribute("aria-label","近60日走勢");var t=document.createElementNS(NS,"title");t.textContent="近60日：股價（"+(light?"黑":"白")+"）、MA17（橘）、MA95（藍）";s.appendChild(t);
