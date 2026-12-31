@@ -322,10 +322,10 @@ function intraday(cur){
   const s=pb.scan, pc=v=>(v>0?"+":"")+v.toFixed(1)+"%";
   const slow='<span class="pill warn">報價延遲約 20 分鐘</span>';
   const card=(title,small,hint,body)=>`<div class="card"><h2>${title}<small class="num">${small}</small></h2><div class="hint">${hint}</div>${body}</div>`;
-  const pr=x=>row({c:x.c,n:x.n,p:x.p,d:x.d,k:"個股"},"",`<span class="pill">離17MA ${pc(x.g)}</span><span class="pill">推估量 ${x.v.toFixed(2)} 倍</span>${x.b?'<span class="pill warn">⭐ 突破後回踩</span>':""}`);
+  const pr=x=>row({c:x.c,n:x.n,p:x.p,d:x.d,k:"個股"},"",`<span class="pill">離16MA ${pc(x.g)}</span><span class="pill">推估量 ${x.v.toFixed(2)} 倍</span>${x.b?'<span class="pill warn">⭐ 突破後回踩</span>':""}`);
   const ev=pb.ev.slice().reverse().map(x=>row({c:x.c,n:x.n,p:x.p,d:x.d,k:"個股"},"",x.k==="burst"
     ?`<span class="pill up">⭐ 再出量 ${esc(x.t)}</span><span class="pill">均量 ${x.v} 倍</span>`
-    :`<span class="pill down">跌破17MA ${esc(x.t)}</span>${x.m?`<span class="pill">17MA ${x.m}</span>`:""}`)).join("");
+    :`<span class="pill down">跌破16MA ${esc(x.t)}</span>${x.m?`<span class="pill">16MA ${x.m}</span>`:""}`)).join("");
   let scan;
   if(!s) scan=card("盤中預篩","尚未執行","每個交易日 13:00 篩一次全市場，約 2 分鐘後顯示在這裡。","");
   else if(s.error) scan=card("盤中預篩","未完成","今天報價抓取不足，沒有篩選；請看 17:30 的正式名單。","");
