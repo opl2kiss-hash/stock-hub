@@ -316,6 +316,29 @@ function renderHome(){
   $("#v-home").innerHTML=html;
 }
 
+// ── 量縮回測的盤中區塊：Mac 的盤中篩選結果隨 quotes.json 上傳；當天正式名單出來後就不顯示 ──
+function intraday(cur){
+  const pb=liveOn()&&LIVE.pb; if(!pb||pb.day!==today()||(cur.latest||"")>=pb.day) return "";
+  const s=pb.scan, pc=v=>(v>0?"+":"")+v.toFixed(1)+"%";
+  const slow='<span class="pill warn">報價延遲約 20 分鐘</span>';
+  const card=(title,small,hint,body)=>`<div class="card"><h2>${title}<small class="num">${small}</small></h2><div class="hint">${hint}</div>${body}</div>`;
+  const pr=x=>row({c:x.c,n:x.n,p:x.p,d:x.d,k:"個股"},"",`<span class="pill">離17MA ${pc(x.g)}</span><span class="pill">推估量 ${x.v.toFixed(2)} 倍</span>${x.b?'<span class="pill warn">⭐ 突破後回踩</span>':""}`);
+  const ev=pb.ev.slice().reverse().map(x=>row({c:x.c,n:x.n,p:x.p,d:x.d,k:"個股"},"",x.k==="burst"
+    ?`<span class="pill up">⭐ 再出量 ${esc(x.t)}</span><span class="pill">均量 ${x.v} 倍</span>`
+    :`<span class="pill down">跌破17MA ${esc(x.t)}</span>${x.m?`<span class="pill">17MA ${x.m}</span>`:""}`)).join("");
+  let scan;
+  if(!s) scan=card("盤中預篩","尚未執行","每個交易日 13:00 篩一次全市場，約 2 分鐘後顯示在這裡。","");
+  else if(s.error) scan=card("盤中預篩","未完成","今天報價抓取不足，沒有篩選；請看 17:30 的正式名單。","");
+  else{
+    const n=s.done.length+s.first.length+s.rest.length;
+    const part=(t,a)=>a.length?`<div class="hint" style="padding-top:8px;font-weight:600">${t}（${a.length} 檔）</div>${a.map(pr).join("")}`:"";
+    scan=card("盤中預篩",`${esc(s.at.slice(0,5))}　${n} 檔`,`今天可能入選。全天量是推估的，17:30 才是正式名單。 ${s.delay?slow:""}`,
+      part("可能完成三步",s.done)+part("優先看",s.first)+part("其他",s.rest)||'<div class="empty">目前沒有符合的</div>');
+  }
+  return card("今天的盤中提醒",pb.at?`檢查到 ${esc(pb.at)}`:"",`標示的是觸發時間，價格是最新價；收盤才算數。 ${pb.delay?slow:""}`,ev||'<div class="empty">還沒有觸發</div>')+scan
+    +`<div class="pagehead"><h2>正式名單（${esc(cur.latest||"")} 收盤）</h2></div>`;
+}
+
 // ── 多方／空方名單 ──
 function renderSide(side){
   const L=lists().filter(s=>s.side===side);
@@ -333,7 +356,7 @@ function renderSide(side){
   useLive=day===days[0];  // 只有最新名單換成即時價；看舊日期時顯示當天收盤
   $("#v-"+side).innerHTML=`<div class="pagehead"><h2>${esc(cur.title)}</h2>${rep?`<a href="${rep}" target="_blank">完整報告 ›</a>`:""}</div>
     <div class="toolbar"><select id="day-${side}" aria-label="日期">${days.map(d=>`<option value="${d}" ${d===day?"selected":""}>${dayLabel(cur.key,d)}</option>`).join("")||"<option>無資料</option>"}</select>
-    <div class="kinds">${[["all","全部"],["stock","個股"],["etf","ETF"]].map(([k,t])=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`).join("")}</div></div>
+    <div class="kinds">${[["all","全部"],["stock","個股"],["etf","ETF"]].map(([k,t])=>`<button data-kind="${k}" class="${state.kind===k?"on":""}">${t}</button>`).join("")}</div></div>${cur.key==="pullback"&&day===days[0]?intraday(cur):""}
     <div class="card ${side==="short"?"short-list":""}"><div class="desc">${esc(cur.desc||"")}　${all} 檔${prev?`　<span class="pill ${side==="short"?"down":"up"}">新</span> = 前一日沒有`:""}</div>
     ${picks.length?picks.slice(0,limit).map(p=>row(p,gradeBox(p),prev&&!prevSet.has(p.c)?`<span class="pill ${side==="short"?"down":"up"}">新</span>`:"")).join(""):`<div class="empty">這天沒有符合的${state.kind==="etf"?" ETF":state.kind==="stock"?"個股":""}</div>`}
     ${picks.length>limit?`<button class="more" data-more="${cur.key+day}">顯示全部 ${picks.length} 檔</button>`:""}${cur.no&&day===cur.us_day?`<div class="empty">另有 ${cur.no} 檔不適合進場（MA17 在 MA95 之下），看完整報告</div>`:""}</div>${cur.us&&day===cur.us_day?usCards(cur.us):""}`;
